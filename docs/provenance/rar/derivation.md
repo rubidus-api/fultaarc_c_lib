@@ -81,6 +81,6 @@ without reading their source code):
 - `expected-unrar.txt` (black-box output of UnRAR 7.3.1 on generated archives): **48 / 48 passed**.
 - `expected-oldrar.txt` (RAR 2.50, WinRAR 2.90, RAR 3.93, 6.24, 7.12 archives): **45 / 47 default, 47 / 47 with large tests enabled**.
 
-Within FultaArc, the integrated reader is continuously checked under ASan + UBSan across `tests/manifests/rar.txt`,
+Within FultaArc, the integrated reader is continuously checked under ASan + UBSan across `tests/manifests/rar/20-70.txt`,
 `tests/manifests/libarchive.txt`, `tests/test_time.c` (231 timestamp checks to 100 ns / 1 ns precision against `7z l -slt`),
 `tests/test_security.c` (`max_dictionary` and `max_memory` caps), and `tests/test_robust.c` fuzz mutations.

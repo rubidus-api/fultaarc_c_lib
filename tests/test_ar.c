@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_ar.c - ar reader specifics not covered by the GNU-ar manifest (ar.txt): the BSD "#1/<len>" inline-name
  * scheme (GNU ar does not produce it) and format detection. See D-020, T019. */
 #include "fulta/arc.h"

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_regress.c - every input the fuzzer ever found, replayed through the fuzz harness under the sanitizers of
  * make test (D-041, T029). The harness is tests/fuzz/fuzz_open.c itself, built here without libFuzzer: each file in
  * FIXTURES/regression/fuzz is one input (first byte: the harness's knobs). A crash, leak or UB report fails the run;

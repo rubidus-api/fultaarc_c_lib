@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_udf.c - UDF reader cases beyond the 7z-validated manifest (udf.txt): the format is reported as UDF, a
  * 16-bit OSTA CS0 name decodes to UTF-8, and a descriptor whose CRC-ITU is corrupted is rejected (the reader
  * validates every tag it follows). See D-020, T023. */

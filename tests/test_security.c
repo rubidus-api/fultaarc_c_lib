@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_security.c - the 2026-11-10 security review's regressions (D-041, T029), and every public function given
  * hostile parameters.
  *
@@ -258,7 +259,7 @@ static bool fixture(const char *rel, char *path, size_t cap) {
 
 static void test_rar_dictionary(void) {
     char path[1024];
-    if (!fixture("rar/rar2_m1.rar", path, sizeof path)) return;
+    if (!fixture("rar/20-70/rar2_m1.rar", path, sizeof path)) return;
     fulta_arc_options_t o = {.max_dictionary = 4096};  /* below every RAR dictionary */
     fulta_arc_t *a = NULL;
     if (fulta_arc_open_file(path, &o, &a) != FULTA_ARC_OK) { SKIP("%s did not open", path); return; }

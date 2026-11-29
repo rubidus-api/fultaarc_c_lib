@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* sanitize.c - CBMC proof: fa_sanitize_name over every byte string of up to N bytes (D-041).
  * Checked: no out-of-bounds access or overflow, and for every input the result is safe - not absolute, no drive,
  * no empty part, no part that is "." or that Windows reads as ".." (dots and spaces only), no backslash, no control

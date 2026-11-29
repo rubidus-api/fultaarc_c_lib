@@ -24,7 +24,7 @@ FultaArc's LHA support is MIT-licensed code written by FultaArc contributors.
 
 | Path | What | Origin | Licence |
 |---|---|---|---|
-| `src/lha/lhadec/include/lhadec.h`, `src/lha/lhadec/src/lha_internal.h`, `lha_methods.c`, `lha_reader.c` | the decoder library (`lhadec`) | written in the clean room `fultaarc-cleanroom-lha` from its specification; copied **byte-identical** from the room's final state (commit `5792dae`); since 2026-11-03 FultaArc's edition: its allocations go through the proven allocator `lha_open` / `lha_decode_buffer` are given (D-038, owner's instruction), nothing else changed | MIT (`src/lha/lhadec/LICENSE`, "Copyright (c) 2026 FultaArc contributors") |
+| `src/lha/lhadec/include/lhadec.h`, `src/lha/lhadec/src/lha_internal.h`, `lha_methods.c`, `lha_reader.c` | the decoder library (`lhadec`) | written in the clean room `fultaarc-cleanroom-lha` from its specification; copied **byte-identical** from the room's final state (commit `5792dae`); since 2026-11-03 FultaArc's edition: its allocations go through the proven allocator `lha_open` / `lha_decode_buffer` are given (D-038, owner's instruction); on 2026-11-10 a security review changed bounds and ownership (D-041), and on 2026-11-13 the LZH decoder was made faster (D-047) | MIT (`src/lha/lhadec/LICENSE`, "Copyright (c) 2026 FultaArc contributors") |
 | `src/lha/lhadec/LICENSE` | the room's MIT licence text | the room | MIT |
 | `src/lha/lhadec.sha256` | SHA-256 of the five files as the room delivered them (its close-out manifest); a record since D-038, no longer checked | FultaArc | MIT |
 | `src/lha/lhadec_shim.h`, `src/lha/lhadec_rename.h` | renames the library's symbols `fa_lha_*` (until D-038 it also mapped the allocator calls) | FultaArc | MIT |
@@ -193,7 +193,8 @@ The room's rule was that remembered facts about LHA may suggest a hypothesis but
 
   The lhasa source was **not** compared, because a script opening it would be reading it. A reviewer free to read
   other LHA implementations can run the same comparison against them.
-- **Byte identity.** FultaArc's `make test` checks that its copy of the library equals the room's manifest (§2).
+- **Byte identity.** until D-038 FultaArc's `make test` checked that its copy equalled the room's manifest (§2). It is no
+  longer checked: of the five files only `LICENSE` is still byte-identical.
 - **Behaviour.** FultaArc's tests compare its output with the pinned lhasa binary on 209 corpus archives, 252
   files. For `-lh2-`/`-lh3-`, which lhasa cannot read, the stored CRC-16 is checked (derivation §X.4).
 

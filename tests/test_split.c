@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_split.c - FultaArc split output (D-035): ZIP `name.z01 ... name.zip` and 7z `name.7z.001 ...` written through
  * a caller's volume sink and to files (temporaries renamed only on success), read back by FultaArc's own reader; a
  * header that would land on a volume boundary; a set of one volume; an older, longer set refused (EXISTS); cancel and
@@ -120,6 +121,100 @@ static bool file_exists(const char *p) {
     FILE *f = fopen(p, "rb");
     if (f) fclose(f);
     return f != NULL;
+}
+
+/* ---- volumes and the search for a signature: a reader that fails gives back the volumes it opened, so the next
+   reader gets its own; a source without read_at is still closed ---- */
+
+typedef struct { mset_t *s; int asked_z01, closes; } by_name_t;
+static int g_closes;
+static void counted_close(void *ctx) { (void)ctx; g_closes++; }
+static fulta_arc_err_t junk_read(void *ctx, uint64_t off, void *buf, size_t n, size_t *got) {
+    (void)ctx;
+    uint64_t size = 70000;
+    size_t k = off >= size ? 0 : (size_t)(size - off < n ? size - off : n);
+    memset(buf, 0x5A, k);
+    *got = k;
+    return FULTA_ARC_OK;
+}
+static fulta_arc_err_t by_name_volume(void *ctx, uint32_t index, const char *name, fulta_arc_source_t *out) {
+    by_name_t *b = ctx;
+    (void)index;
+    if (!name) return FULTA_ARC_ERR_VOLUME_MISSING;
+    size_t L = strlen(name);
+    if (L > 4 && strcmp(name + L - 4, ".002") == 0) {   /* exists, but holds no archive: what a 7z part set finds */
+        *out = (fulta_arc_source_t){.ctx = b, .size = 70000, .read_at = junk_read, .close = counted_close};
+        return FULTA_ARC_OK;
+    }
+    if (L > 4 && name[L - 4] == '.' && name[L - 3] == 'z') {
+        unsigned d = (unsigned)atoi(name + L - 2);
+        if (d == 1) b->asked_z01++;
+        if (d == 0 || d >= b->s->n) return FULTA_ARC_ERR_VOLUME_MISSING;
+        *out = fulta_arc_source_memory(b->s->v[d - 1].d, b->s->v[d - 1].n);
+        return out->ctx ? FULTA_ARC_OK : FULTA_ARC_ERR_NOMEM;
+    }
+    return FULTA_ARC_ERR_VOLUME_MISSING;
+}
+/* a resolver that fills ctx and close and leaves read_at out */
+static fulta_arc_err_t no_read_volume(void *ctx, uint32_t index, const char *name, fulta_arc_source_t *out) {
+    (void)ctx; (void)index; (void)name;
+    *out = (fulta_arc_source_t){.ctx = &g_closes, .size = 10, .close = counted_close};
+    return FULTA_ARC_OK;
+}
+
+static void search_volumes(const fulta_arc_write_entry_t *es, size_t n) {
+    mset_t s = {0};
+    fulta_arc_volume_sink_t vs = ms_sink(&s);
+    fulta_arc_write_options_t o = {.level = 0, .volume_size = 65536, .method = FULTA_ARC_METHOD_STORE};
+    CHECK(fulta_arc_write_volumes(FULTA_ARC_FORMAT_ZIP, es, n, &o, &vs) == FULTA_ARC_OK && s.n > 2, "sv: write");
+    if (s.n <= 2) { ms_free(&s); return; }
+    /* the last disk starts inside entry data, so no reader takes it at offset 0 and each one searches; it is named
+       like the first part of a 7z set, so the 7z reader opens "set.002" first and fails */
+    mvol_t *last = &s.v[s.n - 1];
+    static const uint8_t pk[2] = {0x50, 0x4B};
+    CHECK(memcmp(last->d, pk, 2) != 0, "sv: the last disk does not start with a signature");
+    by_name_t b = {.s = &s};
+    fulta_arc_options_t ro = {.name = "set.001", .volume = by_name_volume, .volume_ctx = &b};
+    fulta_arc_source_t src = fulta_arc_source_memory(last->d, last->n);
+    fulta_arc_t *a = NULL;
+    g_closes = 0;
+    fulta_arc_err_t e = fulta_arc_open(&src, &ro, &a);
+    CHECK(b.asked_z01 >= 1, "sv: the ZIP reader asked for set.z01 itself (%d)", b.asked_z01);
+    CHECK(g_closes == 1, "sv: the failed reader's set.002 was closed when it failed (%d)", g_closes);
+    CHECK(e == FULTA_ARC_OK && a && fulta_arc_format(a) == FULTA_ARC_FORMAT_ZIP, "sv: opens as ZIP (%s)",
+          fulta_arc_strerror(e));
+    if (a) {
+        for (size_t i = 0; i < n; i++) {
+            void *d = NULL; size_t got = 0;
+            size_t k = SIZE_MAX;
+            for (size_t j = 0; j < fulta_arc_count(a); j++)
+                if (strcmp(fulta_arc_entry(a, j)->name, es[i].name) == 0) k = j;
+            e = k == SIZE_MAX ? FULTA_ARC_ERR_CORRUPT : fulta_arc_extract_alloc(a, k, &d, &got);
+            CHECK(e == FULTA_ARC_OK && got == es[i].size && (got == 0 || memcmp(d, es[i].data, got) == 0),
+                  "sv: %s bytes (%s)", es[i].name, fulta_arc_strerror(e));
+            fulta_arc_free(d);
+        }
+        fulta_arc_close(a);
+    }
+    CHECK(g_closes == 1, "sv: set.002 closed once (%d)", g_closes);
+
+    /* a volume source with close and no read_at: refused, and closed */
+    g_closes = 0;
+    fulta_arc_options_t nr = {.name = "set.zip", .volume = no_read_volume};
+    src = fulta_arc_source_memory(last->d, last->n);
+    a = NULL;
+    e = fulta_arc_open(&src, &nr, &a);
+    CHECK(e != FULTA_ARC_OK && !a, "nr: a volume without read_at fails the open (%s)", fulta_arc_strerror(e));
+    CHECK(g_closes == 1, "nr: that volume was closed (%d)", g_closes);
+    /* the same for the source given to open */
+    g_closes = 0;
+    fulta_arc_source_t bad = {.ctx = &g_closes, .size = 10, .close = counted_close};
+    CHECK(fulta_arc_open(&bad, NULL, &a) == FULTA_ARC_ERR_INVALID_ARG && !a, "nr: open without read_at");
+    CHECK(g_closes == 1, "nr: the source given to open was closed (%d)", g_closes);
+    g_closes = 0;
+    CHECK(fulta_arc_open(&bad, NULL, NULL) == FULTA_ARC_ERR_INVALID_ARG, "nr: open without out");
+    CHECK(g_closes == 1, "nr: closed when out is NULL (%d)", g_closes);
+    ms_free(&s);
 }
 
 int main(void) {
@@ -497,6 +592,8 @@ int main(void) {
         if (a) fulta_arc_close(a);
         free(one.d);
     }
+
+    search_volumes(es, 4);
 
     free(T); free(R);
     return t_report("test_split");

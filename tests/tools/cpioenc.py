@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 # cpioenc.py - a scratch cpio fixture-maker for FultaArc's cpio reader. NOT a trusted component.
 #
 # It builds the four cpio formats (newc 070701, crc 070702, odc 070707, old-binary) from a list of members. Each

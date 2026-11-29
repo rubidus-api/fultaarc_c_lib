@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Make the inputs and the 7z / ZIP test archives, and the manifest of what each must contain.
 
     python3 tests/generators/make_zip7z.py OUTDIR [MANIFEST]

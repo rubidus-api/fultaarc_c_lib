@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_allocator.c - D-038: writing, editing and converting allocate only through the caller's allocator. The
  * allocator is proven's alloc_check in front of its heap, so every block must be one of its own, resized with its
  * true old size and released once; after each operation nothing may be left. Covers ZIP (every method, AES), 7z

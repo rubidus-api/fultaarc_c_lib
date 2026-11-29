@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 # lzenc.py - a scratch lzip (.lz) fixture-maker for FultaArc's lzip reader. NOT a trusted component.
 #
 # The LZMA1 payload is produced by Python's `lzma` module (liblzma, the xz project) - an implementation INDEPENDENT
@@ -6,7 +7,9 @@
 # implementations. This script only adds lzip's framing: the "LZIP" header, the coded dictionary byte, and the
 # 20-byte trailer (CRC-32 of the uncompressed data, the uncompressed size, the member size). FultaArc's reader then
 # decodes the payload and verifies that trailer CRC-32 against the original bytes. MIT, same as the project.
-# Single-member only (lzip's common case); uses a power-of-two dictionary so the coded byte is just the exponent.
+# make() writes one member; members() cuts the data into members of `size` bytes, one after another, as plzip does
+# (each member is the same framing, so a multi-member file is the members' concatenation). A power-of-two dictionary
+# is used, so the coded byte is just the exponent.
 import lzma, struct, zlib, sys
 
 def make(data, dict_log=23):
@@ -18,6 +21,9 @@ def make(data, dict_log=23):
     member_size = len(hdr) + len(raw) + 20
     trailer = struct.pack('<IQQ', zlib.crc32(data) & 0xffffffff, len(data), member_size)
     return hdr + raw + trailer
+
+def members(data, size, dict_log=16):
+    return b''.join(make(data[i:i + size], dict_log) for i in range(0, max(len(data), 1), size))
 
 if __name__ == '__main__':
     import argparse

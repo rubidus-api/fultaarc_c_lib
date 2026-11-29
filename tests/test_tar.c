@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_tar.c - TAR reader specifics not covered by the manifest round-trip (test_manifests/tar.txt): symlink
  * handling (the target is surfaced as the entry's data) and detection rejection of a non-tar block. See D-020. */
 #include "fulta/arc.h"
@@ -173,10 +174,136 @@ static void test_reprobe(void) {
     }
 }
 
+/* The reprobe under a caller's allocator: the unwrap buffer and its memory source outlive the wrapper archive (it is
+ * closed when the inner TAR takes over), so they must not keep an allocator handle that points into the wrapper.
+ * Before the fix, closing the inner TAR freed the buffer through the freed wrapper's handle (use after free). */
+static long g_live;
+static void *ra_alloc(void *ctx, size_t size, size_t align) {
+    (void)ctx; (void)align;
+    void *p = malloc(size ? size : 1);
+    if (p) g_live++;
+    return p;
+}
+static void ra_free(void *ctx, void *ptr) {
+    (void)ctx;
+    if (ptr) { g_live--; free(ptr); }
+}
+static void *ra_realloc(void *ctx, void *ptr, size_t old_size, size_t new_size, size_t align) {
+    (void)old_size;
+    if (!ptr) return ra_alloc(ctx, new_size, align);
+    if (!new_size) { ra_free(ctx, ptr); return NULL; }
+    return realloc(ptr, new_size);
+}
+
+static void test_reprobe_allocator(void) {
+    const char *wrapped[] = {"gnu.tar.gz", "gnu.tar.bz2", "gnu.tar.xz", "gnu.tar.Z", "gnu.tar.lz"};
+    for (size_t w = 0; w < sizeof wrapped / sizeof *wrapped; w++) {
+        char path[4096];
+        snprintf(path, sizeof path, "%s/tar/%s", t_fixtures(), wrapped[w]);
+        FILE *f = fopen(path, "rb");
+        if (!f) { SKIP("%s fixture not present", wrapped[w]); continue; }
+        fclose(f);
+        g_live = 0;
+        fulta_arc_options_t o = {.allocator = {.alloc = ra_alloc, .realloc = ra_realloc, .free = ra_free}};
+        fulta_arc_t *arc = NULL;
+        fulta_arc_err_t e = fulta_arc_open_file(path, &o, &arc);
+        CHECK(e == FULTA_ARC_OK && arc && fulta_arc_format(arc) == FULTA_ARC_FORMAT_TAR,
+              "%s with a caller's allocator unwraps to TAR (%s)", wrapped[w], fulta_arc_strerror(e));
+        if (e || !arc) continue;
+        CHECK(g_live > 0, "%s: the caller's allocator holds the open archive", wrapped[w]);
+        cap_t c = {0};
+        fulta_arc_sink_t sink = {.ctx = &c, .write = cap_write};
+        size_t idx = SIZE_MAX;
+        for (size_t i = 0; i < fulta_arc_count(arc); i++)
+            if (strcmp(fulta_arc_entry(arc, i)->name, "hello.txt") == 0) idx = i;
+        e = idx == SIZE_MAX ? FULTA_ARC_ERR_CORRUPT : fulta_arc_extract(arc, idx, &sink);
+        CHECK(e == FULTA_ARC_OK && c.n == 12 && memcmp(c.buf, "Hello, tar!\n", 12) == 0,
+              "%s: hello.txt extracts under the caller's allocator", wrapped[w]);
+        fulta_arc_close(arc);
+        CHECK(g_live == 0, "%s: every block back to the caller's allocator after close (%ld left)", wrapped[w], g_live);
+    }
+}
+
+/* Past the in-memory bound (64 MiB, or max_memory when smaller) a compressed tar is listed by decoding it once and
+ * extracted by decoding it again (D-051): the same entries and bytes as the in-memory route, in order and backwards,
+ * entries marked SOLID, every block back under a caller's allocator; a damaged wrapper keeps the wrapper (T031). */
+typedef struct { uint32_t crc; uint64_t n; } racc_t;
+static fulta_arc_err_t racc_write(void *c, const void *d, size_t n) {
+    racc_t *a = c;
+    const uint8_t *p = d;
+    for (size_t i = 0; i < n; i++) { a->crc ^= p[i]; a->crc = (a->crc >> 1) ^ (0xEDB88320u & (0u - (a->crc & 1))); for (int k = 0; k < 7; k++) a->crc = (a->crc >> 1) ^ (0xEDB88320u & (0u - (a->crc & 1))); }
+    a->n += n;
+    return FULTA_ARC_OK;
+}
+
+static void test_redecode(void) {
+    /* gzip and compress: decoders whose memory max_memory does not count, so 8 KiB moves only the bound */
+    const char *files[] = {"stream/pax.tar.gz", "tar/gnu.tar.gz", "tar/gnu.tar.Z"};
+    for (size_t w = 0; w < sizeof files / sizeof *files; w++) {
+        char path[4096];
+        snprintf(path, sizeof path, "%s/%s", t_fixtures(), files[w]);
+        FILE *f = fopen(path, "rb");
+        if (!f) { SKIP("%s fixture not present", files[w]); continue; }
+        fclose(f);
+        fulta_arc_t *mem = NULL, *re = NULL;
+        CHECK(fulta_arc_open_file(path, NULL, &mem) == FULTA_ARC_OK && fulta_arc_format(mem) == FULTA_ARC_FORMAT_TAR,
+              "%s: in memory", files[w]);
+        g_live = 0;
+        fulta_arc_options_t o = {.allocator = {.alloc = ra_alloc, .realloc = ra_realloc, .free = ra_free},
+                                 .max_memory = 8192};      /* far below the tar */
+        fulta_arc_err_t e = fulta_arc_open_file(path, &o, &re);
+        if (!mem || e || !re) { CHECK(0, "%s: open past the bound (%x)", files[w], e); fulta_arc_close(mem); fulta_arc_close(re); continue; }
+        bool redecoded = fulta_arc_count(re) && (fulta_arc_entry(re, 0)->flags & FULTA_ARC_ENTRY_SOLID);
+        CHECK(fulta_arc_format(re) == FULTA_ARC_FORMAT_TAR && redecoded, "%s: TAR, entries SOLID (decoded again)", files[w]);
+        CHECK(fulta_arc_count(re) == fulta_arc_count(mem), "%s: %zu entries (memory: %zu)", files[w], fulta_arc_count(re),
+              fulta_arc_count(mem));
+        size_t n = fulta_arc_count(mem) < fulta_arc_count(re) ? fulta_arc_count(mem) : fulta_arc_count(re);
+        int bad = 0;
+        for (int pass = 0; pass < 2; pass++) {             /* in order, then backwards (a restart each) */
+            for (size_t k = 0; k < n; k++) {
+                size_t i = pass ? n - 1 - k : k;
+                const fulta_arc_entry_t *a = fulta_arc_entry(mem, i), *b = fulta_arc_entry(re, i);
+                if (strcmp(a->name, b->name) || a->size != b->size || (a->flags | FULTA_ARC_ENTRY_SOLID) != b->flags) { bad++; continue; }
+                racc_t x = {0, 0}, y = {0, 0};
+                fulta_arc_sink_t sx = {&x, racc_write}, sy = {&y, racc_write};
+                fulta_arc_err_t ex = fulta_arc_extract(mem, i, &sx), ey = fulta_arc_extract(re, i, &sy);
+                if (ex != ey || x.crc != y.crc || x.n != y.n) bad++;
+            }
+        }
+        CHECK(bad == 0, "%s: %d entries differ from the in-memory route", files[w], bad);
+        fulta_arc_close(re);
+        fulta_arc_close(mem);
+        CHECK(g_live == 0, "%s: every block back after close (%ld left)", files[w], g_live);
+    }
+
+    /* a damaged gzip (its trailer CRC) past the bound: the wrapper is kept, as for one that fails in memory */
+    char path[4096];
+    snprintf(path, sizeof path, "%s/stream/pax.tar.gz", t_fixtures());
+    FILE *f = fopen(path, "rb");
+    if (!f) { SKIP("pax.tar.gz"); return; }
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    rewind(f);
+    uint8_t *p = malloc((size_t)sz);
+    size_t got = fread(p, 1, (size_t)sz, f);
+    fclose(f);
+    if (got == (size_t)sz) {
+        p[sz - 8] ^= 1;
+        fulta_arc_options_t o = {.max_memory = 8192};
+        fulta_arc_t *a = NULL;
+        CHECK(fulta_arc_open_memory(p, (size_t)sz, &o, &a) == FULTA_ARC_OK && a && fulta_arc_format(a) == FULTA_ARC_FORMAT_GZIP,
+              "damaged gzip past the bound: the wrapper is kept (format %d)", a ? (int)fulta_arc_format(a) : -1);
+        fulta_arc_close(a);
+    }
+    free(p);
+}
+
 int main(void) {
     test_symlink();
+    test_reprobe_allocator();
     test_max_name();
     test_reject_nontar();
     test_reprobe();
+    test_redecode();
     return t_report("test_tar");
 }

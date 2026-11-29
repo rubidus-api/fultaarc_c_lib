@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* rar_names.c - CBMC proof: RAR 4's encoded Unicode names (rar4_name) and RAR 5's vint/bytes5 over every N-byte
  * input (D-041). Checked: no out-of-bounds access in the decoding of any narrow-name + encoded-UTF-16 pair, for every
  * content of each length LEN (one run per length). */

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_lha.c - LHA/LZH reader cases beyond the manifest (lha.txt).
  *
  * Synthetic archives, built here as level-0 "-lh0-" entries from the clean room's container spec (§3: S = 22 + n,

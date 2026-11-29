@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* brute.c - exhaustive execution where the CBMC models do not fit this host (D-041): every input up to a small
  * length, run through the library's own code under ASan + UBSan (`make brute`), so any out-of-bounds access,
  * overflow or leak on any of them fails the run.

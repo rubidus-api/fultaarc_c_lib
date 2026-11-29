@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # fuzz-smoke.sh - a short libFuzzer run over FultaArc's readers (D-041): every saved finding
 # (FIXTURES/regression/fuzz) and the small fixtures, each as a reading input and as a convert input.
 #

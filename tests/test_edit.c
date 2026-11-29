@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_edit.c - FultaArc archive editing (RV-090 / D-015): the ZIP copy route. Builds a source ZIP with the
  * library's own writer (real deflate entries), edits a copy (remove / data-replace / rename-only / add), and checks
  * the output reopens with the right names, bytes and CRCs — and that an untouched entry is copied, not re-encoded
@@ -144,12 +145,19 @@ static void enc_convert(fulta_arc_t *src, fulta_arc_format_t fmt, const fulta_ar
         g_pw = "wrong password";
         if (fulta_arc_open_memory(cv.d, cv.n, &rp, &a) == FULTA_ARC_OK && a) {
             size_t k = find(a, names[0]);
+            bool past_verifier = false;
             if (fmt == FULTA_ARC_FORMAT_ZIP) {
                 fulta_arc_err_t pe = fulta_arc_check_password(a, k);
-                CHECK(pe == FULTA_ARC_ERR_PASSWORD_WRONG, "%s: wrong password -> WRONG (got %s)", label, fulta_arc_strerror(pe));
+                /* WinZip AES checks a password with a 2-byte verifier only: 1 random salt in 65,536 lets a wrong one
+                   past (test_encrypt's verifier_collision); the MAC must then refuse the data */
+                past_verifier = pe == FULTA_ARC_OK;
+                if (past_verifier) fprintf(stderr, "note: %s: the wrong password matched the 2-byte AES verifier\n", label);
+                else CHECK(pe == FULTA_ARC_ERR_PASSWORD_WRONG, "%s: wrong password -> WRONG (got %s)", label, fulta_arc_strerror(pe));
             }
             void *d = NULL; size_t n = 0;
-            CHECK(k != SIZE_MAX && fulta_arc_extract_alloc(a, k, &d, &n) != FULTA_ARC_OK, "%s: wrong password fails to extract", label);
+            fulta_arc_err_t xe = k != SIZE_MAX ? fulta_arc_extract_alloc(a, k, &d, &n) : FULTA_ARC_ERR_INVALID_ARG;
+            CHECK(k != SIZE_MAX && xe != FULTA_ARC_OK, "%s: wrong password fails to extract", label);
+            if (past_verifier) CHECK(xe == FULTA_ARC_ERR_CHECKSUM, "%s: past the verifier, the MAC refuses (got %s)", label, fulta_arc_strerror(xe));
             fulta_arc_free(d);
             fulta_arc_close(a);
         }
@@ -324,6 +332,79 @@ static void zip_methods(void) {
     }
     fulta_arc_close(a7); fulta_arc_close(az);
     free(s7.d); free(sz.d); free(T); free(R);
+}
+
+/* ---- the edit under the caller's allocator: a failed replace leaves the entry as it was; the edit can be freed
+   after its archive is closed (its allocator handle is its own copy, not the archive's) ---- */
+
+static long g_ea_live;
+static int g_ea_fail;   /* > 0: the g_ea_fail-th allocation from now fails */
+static void *ea_alloc(void *ctx, size_t size, size_t align) {
+    (void)ctx; (void)align;
+    if (g_ea_fail > 0 && --g_ea_fail == 0) return NULL;
+    void *p = malloc(size ? size : 1);
+    if (p) g_ea_live++;
+    return p;
+}
+static void *ea_realloc(void *ctx, void *ptr, size_t old_size, size_t new_size, size_t align) {
+    (void)ctx; (void)old_size; (void)align;
+    if (g_ea_fail > 0 && --g_ea_fail == 0) return NULL;
+    void *p = realloc(ptr, new_size ? new_size : 1);
+    if (p && !ptr) g_ea_live++;
+    return p;
+}
+static void ea_free(void *ctx, void *ptr) { (void)ctx; if (ptr) { g_ea_live--; free(ptr); } }
+
+static void edit_allocator(const cap_t *srcbuf, const uint8_t *B2, size_t nb2) {
+    fulta_arc_options_t o = {.allocator = {.alloc = ea_alloc, .realloc = ea_realloc, .free = ea_free}};
+    /* a data replace that keeps the source name (name NULL) fails on the name copy, at each allocation in turn */
+    for (int k = 1; k <= 3; k++) {
+        fulta_arc_t *a = NULL;
+        CHECK(fulta_arc_open_memory(srcbuf->d, srcbuf->n, &o, &a) == FULTA_ARC_OK && a, "ea %d: open", k);
+        if (!a) return;
+        fulta_arc_edit_t *ed = NULL;
+        CHECK(fulta_arc_edit_begin(a, &ed) == FULTA_ARC_OK && ed, "ea %d: begin", k);
+        if (!ed) { fulta_arc_close(a); return; }
+        size_t bi = find(a, "b.txt");
+        rd_t rs;
+        fulta_arc_reader_t r = mem_reader(B2, nb2, &rs);
+        g_ea_fail = k;
+        fulta_arc_err_t e = fulta_arc_edit_replace(ed, bi, NULL, &r);
+        int failed = g_ea_fail == 0;   /* the k-th allocation was reached and refused */
+        g_ea_fail = 0;
+        if (failed) CHECK(e == FULTA_ARC_ERR_NOMEM, "ea %d: replace reports NOMEM (%s)", k, fulta_arc_strerror(e));
+        /* whatever the replace did, the edit still writes, and b.txt is either untouched or fully replaced */
+        cap_t out = {0};
+        fulta_arc_write_sink_t sk = {.ctx = &out, .write = cap_write, .patch = cap_patch};
+        fulta_arc_write_options_t wo = {.level = 6};
+        e = fulta_arc_edit_write(ed, FULTA_ARC_FORMAT_ZIP, &sk, &wo);
+        CHECK(e == FULTA_ARC_OK, "ea %d: write after the replace (%s)", k, fulta_arc_strerror(e));
+        fulta_arc_t *res = NULL;
+        if (e == FULTA_ARC_OK && fulta_arc_open_memory(out.d, out.n, NULL, &res) == FULTA_ARC_OK && res) {
+            size_t ri = find(res, "b.txt");
+            CHECK(ri != SIZE_MAX, "ea %d: b.txt kept its name", k);
+            size_t n = 0;
+            uint8_t *d = ri == SIZE_MAX ? NULL : extract_all(res, ri, &n);
+            if (failed) CHECK(d && n == 4000 && d[0] == 'b' && d[3999] == 'b', "ea %d: b.txt untouched after NOMEM", k);
+            else CHECK(d && n == nb2 && memcmp(d, B2, n) == 0, "ea %d: b.txt replaced", k);
+            fulta_arc_free(d);
+            fulta_arc_close(res);
+        }
+        free(out.d);
+        fulta_arc_edit_free(ed);
+        fulta_arc_close(a);
+        CHECK(g_ea_live == 0, "ea %d: %ld blocks left", k, g_ea_live);
+    }
+    /* closing the archive first, then freeing the edit: no read of the closed archive (ASan) and nothing left */
+    fulta_arc_t *a = NULL;
+    CHECK(fulta_arc_open_memory(srcbuf->d, srcbuf->n, &o, &a) == FULTA_ARC_OK && a, "ea close-first: open");
+    if (!a) return;
+    fulta_arc_edit_t *ed = NULL;
+    CHECK(fulta_arc_edit_begin(a, &ed) == FULTA_ARC_OK && ed, "ea close-first: begin");
+    CHECK(ed && fulta_arc_edit_add(ed, "x.bin", NULL) == FULTA_ARC_OK, "ea close-first: add");
+    fulta_arc_close(a);
+    fulta_arc_edit_free(ed);
+    CHECK(g_ea_live == 0, "ea close-first: %ld blocks left", g_ea_live);
 }
 
 int main(void) {
@@ -1023,6 +1104,8 @@ int main(void) {
         fulta_arc_close(ma);
         free(mz.d);
     }
+
+    edit_allocator(&srcbuf, B2, sizeof B2);
 
     fulta_arc_close(in);
     free(srcbuf.d); free(out.d);

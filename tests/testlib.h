@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* testlib.h - FultaArc's minimal test helpers. MIT. */
 #ifndef FULTA_TESTLIB_H
 #define FULTA_TESTLIB_H

@@ -1,7 +1,8 @@
 # ALZ — derivation & independent verification
 
-This page records how FultaArc's shipped ALZ parser and `DLZ\x01` bzip2 framing rules were derived purely from ALZip
-outputs and verified against independent references.
+This page records how the `fultaarc-cleanroom-alzegg` room derived the ALZ format, including the `DLZ\x01` bzip2 framing, from
+ALZip outputs, and how the result was checked. Which of FultaArc's code comes from that room is in
+[`provenance.md`](provenance.md) §1: not all of it does.
 
 ---
 
@@ -43,4 +44,5 @@ On integrating `fultaarc-cleanroom-alzegg` (`src/alz/alz.c`) into FultaArc, thre
 | Old (`unalz`-spec) vs New (black-box) parser diff (92 `.alz`) | **205 file rows byte-identical; +6 empty-dir rows** | Black-box parser fixed empty directory entries dropped by the earlier reader |
 | **FultaArc vs `unalz 0.65` oracle** | **72 Store/Deflate match; ALZ-bzip2 diverges** | `unalz 0.65` fails or outputs garbage (`0` bytes / truncated) on every ALZ method-1 (`DLZ\x01`) fixture; FultaArc decodes all of them matching ALZip ground truth |
 
-Thus, the independent black-box re-derivation proved both cleaner in provenance and strictly more accurate than `unalz 0.65`.
+On 2026-11-29 the room's ALZ-bzip2 decoder replaced the changed bzip2. Over 52,013 whole and damaged ALZ files the two gave the
+same result except in 41: there only the end mark was damaged, the old one accepted the file and the new one reports it.

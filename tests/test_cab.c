@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_cab.c - CAB reader cases beyond the manifest (cab.txt): a Quantum folder (typeCompress 2, Diamond-made) extracts
  * across CFDATA boundaries and an out-of-range Quantum window exponent is refused, a corrupted CFDATA block fails its
  * checksum, a cross-cabinet continued file is refused when its cabinet is absent and extracts when the set is present. The LZX folders themselves extract and are checked by

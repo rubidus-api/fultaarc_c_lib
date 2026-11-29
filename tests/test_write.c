@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_write.c - write ZIP and 7z archives (levels 0, 1, 6, 9, Zip64 forced, folders, empty files, UTF-8 names)
  * and read them back through FultaArc's readers, byte for byte. */
 #include "fulta/arc.h"

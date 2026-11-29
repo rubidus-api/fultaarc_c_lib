@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_crypto.c - FultaArc's crypto against published test vectors (FIPS 197 C.1-C.3, FIPS 180-4 examples,
  * RFC 2202 / RFC 4231 HMAC, RFC 6070 PBKDF2-SHA1, KISA's LEA reference values). */
 #include "core/internal.h"
@@ -15,6 +16,66 @@ static int eqhex(const uint8_t *b, const char *h) {
     uint8_t t[128];
     hex(h, t);
     return memcmp(b, t, strlen(h) / 2) == 0;
+}
+
+/* ---- a password never left behind in a freed block: an allocator that scans each block as it is freed or moved
+   (realloc) for the password's leading bytes ---- */
+
+static const uint8_t *g_needle;
+static size_t g_needle_n;
+static int g_leaks;
+#define HDR 16   /* the block's size, kept in front of it */
+static void scan(const uint8_t *p, size_t n) {
+    for (size_t i = 0; g_needle && i + g_needle_n <= n; i++)
+        if (memcmp(p + i, g_needle, g_needle_n) == 0) { g_leaks++; return; }
+}
+static void *sc_alloc(void *ctx, size_t size, size_t align) {
+    (void)ctx; (void)align;
+    uint8_t *b = malloc(HDR + (size ? size : 1));
+    if (!b) return NULL;
+    memcpy(b, &size, sizeof size);
+    return b + HDR;
+}
+static void sc_free(void *ctx, void *ptr) {
+    (void)ctx;
+    if (!ptr) return;
+    uint8_t *b = (uint8_t *)ptr - HDR;
+    size_t size;
+    memcpy(&size, b, sizeof size);
+    scan(ptr, size);
+    free(b);
+}
+static void *sc_realloc(void *ctx, void *ptr, size_t old_size, size_t new_size, size_t align) {
+    if (!ptr) return sc_alloc(ctx, new_size, align);
+    void *n = sc_alloc(ctx, new_size, align);   /* always moves, so the old block is always freed */
+    if (!n) return NULL;
+    memcpy(n, ptr, old_size < new_size ? old_size : new_size);
+    sc_free(ctx, ptr);
+    return n;
+}
+static const fulta_arc_allocator_t SC = {.alloc = sc_alloc, .realloc = sc_realloc, .free = sc_free};
+
+static void password_not_left(void) {
+    proven_allocator_t a = fa_allocator_from_user(&SC);
+    /* 72 characters, then 4 Hangul (three UTF-8 bytes, two in CP949): past the 64 bytes a growing buffer starts at */
+    const char *pw = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-=+_.,;:!?" "\xea\xb0\x80\xea\xb0\x81\xea\xb0\x82\xea\xb0\x83";
+    uint8_t u16[16];
+    for (int i = 0; i < 8; i++) { u16[2 * i] = (uint8_t)('A' + i); u16[2 * i + 1] = 0; }
+    uint8_t salt[8] = {1, 2, 3, 4, 5, 6, 7, 8}, key[32];
+    g_needle = u16; g_needle_n = sizeof u16; g_leaks = 0;
+    CHECK(fa_7z_derive_key(a, pw, salt, sizeof salt, 4, key) == FULTA_ARC_OK, "7zAES key from a long password");
+    CHECK(g_leaks == 0, "7zAES key: no freed block holds the UTF-16 password (%d)", g_leaks);
+    g_needle = (const uint8_t *)"ABCDEFGH"; g_needle_n = 8; g_leaks = 0;
+    char *cp = fa_utf8_to_codepage(a, pw, FULTA_ARC_CP_949);
+    CHECK(cp && strncmp(cp, "ABCDEFGH", 8) == 0, "CP949 form of a long password");
+    if (cp) { fa_wipe(cp, strlen(cp)); fa_release(a, cp); }
+    CHECK(g_leaks == 0, "CP949 form: no freed block holds the password (%d)", g_leaks);
+    /* a password the code page lacks: the conversion fails, and still leaves nothing */
+    g_leaks = 0;
+    char *bad = fa_utf8_to_codepage(a, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\xf0\x9f\x98\x80", FULTA_ARC_CP_949);
+    CHECK(!bad, "CP949 form of a password with an emoji fails");
+    CHECK(g_leaks == 0, "failed CP949 form: no freed block holds the password (%d)", g_leaks);
+    g_needle = NULL;
 }
 
 int main(void) {
@@ -98,5 +159,6 @@ int main(void) {
             fa_stream_destroy(lim);
         }
     }
+    password_not_left();
     return t_report("test_crypto");
 }

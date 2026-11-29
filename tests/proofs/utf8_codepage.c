@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* utf8_codepage.c - CBMC proof: the code-page decoders over every byte string of up to N bytes (D-041). Checked: no
  * out-of-bounds read of the input or of the tables (the DBCS pair index is bounded by the lead-byte range), every
  * byte written stays inside the output, and the output is valid UTF-8 (the library's fa_utf8_valid), for UTF-8,

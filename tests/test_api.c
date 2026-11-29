@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_api.c - the API added for Rubraview's integration (RV-100): name-encoding flag + auto_codepage,
  * keep_damaged / FULTA_ARC_DAMAGED, the progress callback, fulta_arc_check_password, and the solid-group index.
  * Self-contained ZIPs in memory cover the first three; encrypted and solid fixtures cover the last two (skipped
@@ -239,6 +240,51 @@ static void test_strerror_all(void) {
     CHECK(strcmp(fulta_arc_strerror(FULTA_ARC_ERR_EXISTS), "error") != 0, "strerror(FULTA_ARC_ERR_EXISTS) defined");
 }
 
+/* fulta_arc_extract_alloc_max: LIMIT once the entry passes the bound (nothing returned, nothing leaked), the whole
+ * entry at exactly the bound, and a bound of 0 for an empty entry. Counts the caller allocator's live blocks. */
+static long g_live;
+static void *cnt_alloc(void *c, size_t n, size_t al) { (void)c; (void)al; void *p = malloc(n ? n : 1); if (p) g_live++; return p; }
+static void *cnt_realloc(void *c, void *p, size_t o, size_t n, size_t al) {
+    (void)c; (void)o; (void)al;
+    if (!p) return cnt_alloc(c, n, al);
+    if (!n) { free(p); g_live--; return NULL; }
+    return realloc(p, n);
+}
+static void cnt_free(void *c, void *p) { (void)c; if (p) { free(p); g_live--; } }
+
+static void test_extract_alloc_max(void) {
+    static uint8_t data[5000], z[6000];
+    for (size_t i = 0; i < sizeof data; i++) data[i] = (uint8_t)(i * 7);
+    size_t zn = make_zip(z, (const uint8_t *)"f.bin", 5, data, sizeof data, crc32_of(data, sizeof data), false);
+    fulta_arc_options_t o = {.allocator = {.alloc = cnt_alloc, .realloc = cnt_realloc, .free = cnt_free}};
+    fulta_arc_t *a = NULL;
+    CHECK(fulta_arc_open_memory(z, zn, &o, &a) == FULTA_ARC_OK, "alloc_max: open");
+    if (!a) return;
+    long base = g_live;
+    void *d = (void *)1;
+    size_t dn = 7;
+    CHECK(fulta_arc_extract_alloc_max(a, 0, sizeof data - 1, &d, &dn) == FULTA_ARC_ERR_LIMIT && d == NULL && dn == 0,
+          "alloc_max: one byte under the entry -> LIMIT, outputs cleared");
+    CHECK(g_live == base, "alloc_max: nothing left after LIMIT (%ld blocks)", g_live - base);
+    CHECK(fulta_arc_extract_alloc_max(a, 0, sizeof data, &d, &dn) == FULTA_ARC_OK && dn == sizeof data &&
+              d && memcmp(d, data, sizeof data) == 0, "alloc_max: exactly the entry's size -> the whole entry");
+    if (d) cnt_free(NULL, d);
+    CHECK(fulta_arc_extract_alloc_max(a, 0, 0, &d, &dn) == FULTA_ARC_ERR_LIMIT && d == NULL, "alloc_max: 0 -> LIMIT");
+    CHECK(fulta_arc_extract_alloc_max(NULL, 0, 10, &d, &dn) == FULTA_ARC_ERR_INVALID_ARG, "alloc_max: NULL arc");
+    CHECK(fulta_arc_extract_alloc_max(a, 1, 10, &d, &dn) == FULTA_ARC_ERR_INVALID_ARG && d == NULL,
+          "alloc_max: out of range");
+    fulta_arc_close(a);
+    CHECK(g_live == 0, "alloc_max: no block after close (%ld)", g_live);
+
+    size_t en = make_zip(z, (const uint8_t *)"e", 1, data, 0, 0, false);   /* an empty entry fits a bound of 0 */
+    CHECK(fulta_arc_open_memory(z, en, &o, &a) == FULTA_ARC_OK, "alloc_max: open empty");
+    if (!a) return;
+    CHECK(fulta_arc_extract_alloc_max(a, 0, 0, &d, &dn) == FULTA_ARC_OK && dn == 0 && d, "alloc_max: empty, bound 0");
+    if (d) cnt_free(NULL, d);
+    fulta_arc_close(a);
+    CHECK(g_live == 0, "alloc_max: no block after the empty one (%ld)", g_live);
+}
+
 int main(void) {
     test_strerror_all();
     test_name_flag();
@@ -248,5 +294,6 @@ int main(void) {
     test_solid_group(t_fixtures());
     test_editable(t_fixtures());
     test_egg_attributes(t_fixtures());
+    test_extract_alloc_max();
     return t_report("test_api");
 }

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* fuzz_open.c - libFuzzer harness: every reader on untrusted bytes, then the writer on what they produced.
  *
  * The first input byte picks the knobs (password, code page, keep_damaged, a convert to ZIP or 7z), the rest is the
@@ -49,6 +50,67 @@ static fulta_arc_err_t w_patch(void *ctx, uint64_t off, const void *d, size_t n)
     return off + n > *t ? FULTA_ARC_ERR_IO : FULTA_ARC_OK;
 }
 
+typedef struct { const uint8_t *p; size_t n, pos; unsigned step; } fuzz_rd_t;
+static fulta_arc_err_t fuzz_read(void *ctx, void *buf, size_t cap, size_t *got) {
+    fuzz_rd_t *r = ctx;
+    size_t k = r->n - r->pos;
+    if (k > cap) k = cap;
+    size_t s = 1 + (r->pos * 31 + r->step) % 4096;
+    if (k > s) k = s;
+    memcpy(buf, r->p + r->pos, k);
+    r->pos += k;
+    *got = k;
+    return FULTA_ARC_OK;
+}
+
+static int inline_submit(void *ctx, void (*fn)(void *), void *arg) { (void)ctx; fn(arg); return 0; }
+
+/* The damage modes (fulta_arc_extract_ex): a hash of every byte, and of the first `mark` bytes. */
+typedef struct { uint64_t n, mark, h, hmark; } hsink_t;
+static fulta_arc_err_t h_write(void *ctx, const void *data, size_t n) {
+    hsink_t *s = ctx;
+    const uint8_t *p = data;
+    if (s->n + n > SINK_CAP) return FULTA_ARC_ERR_LIMIT;   /* refused, so not counted: delivered is what was taken */
+    for (size_t i = 0; i < n; i++) {
+        s->h = (s->h ^ p[i]) * 0x100000001B3ull;
+        if (++s->n == s->mark) s->hmark = s->h;
+    }
+    return FULTA_ARC_OK;
+}
+static bool is_damage(fulta_arc_err_t e) {
+    return e == FULTA_ARC_ERR_CORRUPT || e == FULTA_ARC_ERR_TRUNCATED || e == FULTA_ARC_ERR_CHECKSUM ||
+           e == FULTA_ARC_ERR_VOLUME_MISSING;
+}
+typedef struct { fulta_arc_err_t re, ke; fulta_arc_damage_t rd, kd; bool skip; } modes_t;
+/* REFUSE then RECOVER on one entry, and the invariants between them. */
+static modes_t modes(fulta_arc_t *a, size_t i) {
+    modes_t m = {0};
+    hsink_t r = {.mark = UINT64_MAX, .h = 1469598103934665603ull};
+    fulta_arc_sink_t s = {.ctx = &r, .write = h_write};
+    m.re = fulta_arc_extract_ex(a, i, &s, FULTA_ARC_DAMAGE_REFUSE, &m.rd);
+    hsink_t k = {.mark = r.n, .h = 1469598103934665603ull, .hmark = r.n ? 0 : 1469598103934665603ull};
+    s.ctx = &k;
+    m.ke = fulta_arc_extract_ex(a, i, &s, FULTA_ARC_DAMAGE_RECOVER, &m.kd);
+    if (m.rd.verified > m.rd.delivered || m.kd.verified > m.kd.delivered) __builtin_trap();
+    if (m.rd.delivered != r.n || m.kd.delivered != k.n) __builtin_trap();
+    /* only data outcomes are compared: a cancel, a limit or a password (whose callback answers once per archive,
+       so an earlier call changes the next one's code) are not about the bytes */
+    bool rd = m.re == FULTA_ARC_OK || is_damage(m.re), kd = m.ke == FULTA_ARC_OK || m.ke == FULTA_ARC_DAMAGED ||
+                                                          is_damage(m.ke);
+    m.skip = !rd || !kd;
+    if (m.skip) return m;
+    if (m.ke == FULTA_ARC_DAMAGED && !is_damage(m.kd.error)) __builtin_trap();
+    if (m.re == FULTA_ARC_OK && (m.ke != FULTA_ARC_OK || k.n != r.n || k.h != r.h)) __builtin_trap();
+    if (is_damage(m.re)) {
+        if (m.rd.error != m.re) __builtin_trap();
+        if (m.ke == FULTA_ARC_DAMAGED) {                     /* REFUSE's bytes are a prefix of RECOVER's */
+            if (m.kd.error != m.rd.error || m.kd.verified != m.rd.verified || k.n < r.n || k.hmark != r.h)
+                __builtin_trap();
+        }
+    }
+    return m;
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     g_start = clock();
     if (size < 1) return 0;
@@ -62,6 +124,78 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         .name = "fuzz.bin",
         .cancel = over_time,
     };
+    /* the forward-only API on the same bytes (as a reader that gives them in pieces of 1 to 4096), checked the same
+       way; and the indexed open below */
+    {
+        fuzz_rd_t rd = {data, size, 0, (unsigned)(k >> 4) * 271u + 1u};
+        fulta_arc_reader_t r = {.ctx = &rd, .read = fuzz_read};
+        fulta_arc_stream_t *st = NULL;
+        if (fulta_arc_stream_open(&r, &o, &st) == FULTA_ARC_OK) {
+            const fulta_arc_entry_t *e;
+            for (int i = 0; i < 4096 && fulta_arc_stream_next(st, &e) == FULTA_ARC_OK; i++) {
+                if (!e || !e->name || !e->method || e->name[0] == '/') __builtin_trap();
+                uint64_t total = 0;
+                if (i & 1) {                                         /* every other entry skipped unread */
+                    fulta_arc_sink_t s = {.ctx = &total, .write = cap_write};
+                    (void)fulta_arc_stream_extract(st, &s);
+                }
+            }
+            fulta_arc_stream_close(st);
+        }
+    }
+    /* xz through the parallel blocks (RFC-0005), threads 3: memory safety and the pool's teardown on any input */
+    if (size >= 6 && !memcmp(data, "\xFD" "7zXZ\0", 6)) {
+        fuzz_rd_t rd = {data, size, 0, (unsigned)(k >> 4) * 271u + 1u};
+        fulta_arc_reader_t r = {.ctx = &rd, .read = fuzz_read};
+        fulta_arc_options_t o3 = o;
+        o3.threads = 3;
+        fulta_arc_stream_t *st = NULL;
+        if (fulta_arc_stream_open(&r, &o3, &st) == FULTA_ARC_OK) {
+            const fulta_arc_entry_t *e;
+            for (int i = 0; i < 4096 && fulta_arc_stream_next(st, &e) == FULTA_ARC_OK; i++) {
+                uint64_t total = 0;
+                fulta_arc_sink_t s = {.ctx = &total, .write = cap_write};
+                if (i % 3 != 2) (void)fulta_arc_stream_extract(st, &s);   /* some left unread, so close abandons parts */
+            }
+            fulta_arc_stream_close(st);
+        }
+    }
+    /* the indexed readers' parallel parts (RFC-0005 phases 1b, 2): a bare .xz, ZIP (method 95), lzip members, zstd frames,
+       threads 3, on the built-in pool or (odd sizes) on an executor that runs each part inside submit */
+    if (size >= 6 && (!memcmp(data, "\xFD" "7zXZ\0", 6) || !memcmp(data, "PK", 2) || !memcmp(data, "LZIP", 4) ||
+                      !memcmp(data, "\x28\xB5\x2F\xFD", 4) || (data[0] & 0xF0) == 0x50 ||   /* zstd, skippable */
+                      !memcmp(data, "BZh", 3) || !memcmp(data, "\x1F\x8B\x08", 3) || !memcmp(data, "7z\xBC\xAF", 4))) {         /* bzip2, gzip/BGZF, 7z */
+        fulta_arc_options_t o3 = o;
+        o3.threads = 3;
+        if (size & 1) o3.executor = (fulta_arc_executor_t){NULL, inline_submit};
+        fulta_arc_t *a3 = NULL;
+        if (fulta_arc_open_memory(data, size, &o3, &a3) == FULTA_ARC_OK) {
+            size_t n3 = fulta_arc_count(a3);
+            for (size_t i = 0; i < n3 && i < 64; i++) {
+                uint64_t total = 0;
+                fulta_arc_sink_t s = {.ctx = &total, .write = cap_write};
+                (void)fulta_arc_extract(a3, i, &s);
+            }
+            /* the damage modes, at 3 threads and at 0: the same codes and reports (RFC-0005 rule 9) */
+            fulta_arc_options_t o0 = o3;
+            o0.threads = 0;
+            o0.executor = (fulta_arc_executor_t){0};
+            fulta_arc_t *a0 = NULL;
+            if (fulta_arc_open_memory(data, size, &o0, &a0) == FULTA_ARC_OK && fulta_arc_count(a0) == n3) {
+                for (size_t i = 0; i < n3 && i < 4; i++) {
+                    modes_t m3 = modes(a3, i), m0 = modes(a0, i);
+                    if (m3.skip || m0.skip) continue;
+                    if (m3.re != m0.re || m3.ke != m0.ke || m3.rd.error != m0.rd.error ||
+                        m3.rd.verified != m0.rd.verified || m3.rd.delivered != m0.rd.delivered ||
+                        m3.kd.error != m0.kd.error || m3.kd.verified != m0.kd.verified ||
+                        m3.kd.delivered != m0.kd.delivered)
+                        __builtin_trap();
+                }
+            }
+            fulta_arc_close(a0);
+        }
+        fulta_arc_close(a3);
+    }
     fulta_arc_t *arc = NULL;
     if (fulta_arc_open_memory(data, size, &o, &arc) != FULTA_ARC_OK) { fulta_arc_close(arc); return 0; }
     size_t n = fulta_arc_count(arc);

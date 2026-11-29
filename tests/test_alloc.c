@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_alloc.c - the per-archive codec memory budget (fulta_arc_options.max_memory).
  *
  * Writes a 7z archive with each heap-hungry codec (LZMA, LZMA2, PPMd), then reads it back three ways:

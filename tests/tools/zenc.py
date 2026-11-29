@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 # zenc.py - a scratch Unix-compress (.Z) encoder used ONLY to make test fixtures for FultaArc's .Z decoder.
 #
 # This is NOT a trusted component and NOT part of the library. Its sole purpose is to produce .Z files whose

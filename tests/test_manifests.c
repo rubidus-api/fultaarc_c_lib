@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_manifests.c - open every archive a manifest names and check each listed entry's size and CRC-32.
  *
  * Manifests (archive|entry|size|crc32, '#' comments) are public; the archives are private fixtures:
@@ -178,8 +179,8 @@ int main(void) {
     static const char *const rar_pw[] = {"pass", "\xeb\xb9\x84\xeb\xb0\x80 \xeb\xb2\x88\xed\x98\xb8", "password", NULL};
     snprintf(dir, sizeof dir, "%s/zip7z/archives", t_fixtures());
     run_set("tests/manifests/zip7z.txt", dir, zip_pw, true);
-    snprintf(dir, sizeof dir, "%s/rar", t_fixtures());
-    run_set("tests/manifests/rar.txt", dir, rar_pw, false);
+    snprintf(dir, sizeof dir, "%s/rar/20-70", t_fixtures());
+    run_set("tests/manifests/rar/20-70.txt", dir, rar_pw, false);
     static const char *const la_pw[] = {"12345678", "password", NULL};
     snprintf(dir, sizeof dir, "%s/libarchive", t_fixtures());
     run_set("tests/manifests/libarchive.txt", dir, la_pw, false);
@@ -227,8 +228,8 @@ int main(void) {
     /* LHA/LZH: the lhasa 0.6.0 test corpus; rows from the pinned lhasa binary (tests/tools/lhamanifest.py). */
     snprintf(dir, sizeof dir, "%s/lha", t_fixtures());
     run_set("tests/manifests/lha.txt", dir, zip_pw, true);
-    /* RAR 1.4 / 1.5: the rar15 clean room's archives; rows from RAR's own extraction (tests/tools/rar15manifest.py). */
-    snprintf(dir, sizeof dir, "%s/rar15", t_fixtures());
-    run_set("tests/manifests/rar15.txt", dir, zip_pw, true);
+    /* RAR 1.4 / 1.5: the rar15 clean room's archives; rows from RAR's own extraction (tests/tools/rar-15-manifest.py). */
+    snprintf(dir, sizeof dir, "%s/rar/15", t_fixtures());
+    run_set("tests/manifests/rar/15.txt", dir, zip_pw, true);
     return t_report("test_manifests");
 }

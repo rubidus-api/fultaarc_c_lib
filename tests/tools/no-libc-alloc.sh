@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # no-libc-alloc.sh - D-038: FultaArc's own code allocates only through proven allocators (src/core/fa_alloc.h).
 # Fails when a C-library allocation call appears under src/ (vendor/ is upstream's and has its own hooks).
 set -eu

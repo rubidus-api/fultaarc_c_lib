@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_inflate.c - FultaArc's Deflate decoder against miniz's encoder, read in many sizes (D-045).
  *
  * The decoder's hot loop writes to the caller's buffer only and copies a match from it, or from the 64 KiB window

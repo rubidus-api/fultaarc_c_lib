@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* sz_header.c - CBMC proof: the 7z header readers over every N-byte header (D-041): rd_num, rd_bits, rd_skip and
  * parse_folder (coders, streams, binds, packed indexes, the main coder). Checked: no out-of-bounds access, and a
  * folder that parses has every bind and packed index inside its coder/stream counts. Bound: every N-byte header

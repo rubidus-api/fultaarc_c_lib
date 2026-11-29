@@ -6,17 +6,165 @@ This project follows Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
+
+- Forward-only reading, `fulta_arc_stream_open` / `_open_file` / `_next` / `_read` / `_extract` / `_format` /
+  `_close`, with `FULTA_ARC_END`.
+  - Input: tar (ustar, pax, GNU, v7), plain or inside gzip, bzip2, xz, zstd, lzip or compress, read front to back
+    from a `fulta_arc_reader_t` (a pipe, a socket, a download). A wrapper around anything else is one entry.
+  - Each entry is decoded once, and memory does not follow the archive's size: a 96 MiB tar.gz in about 2 MiB, at
+    1.07x libarchive's time.
+  - The wrapper's checks are made at its end: gzip and lzip trailers; xz block checks, index and footer.
+- `fulta_arc_extract_alloc_max`: `fulta_arc_extract_alloc` with a bound on the decoded bytes (`FULTA_ARC_ERR_LIMIT`).
+- A damage mode per call and a damage report (D-062), so that a front end can ask the user about a damaged entry:
+  - `fulta_arc_extract_ex(arc, i, sink, mode, &damage)`. The mode is `FULTA_ARC_DAMAGE_DEFAULT` (the option),
+    `_REFUSE` or `_RECOVER`, and lasts for that call only.
+  - `fulta_arc_damage_t` gives the first damage, the bytes delivered, and how many leading bytes passed their
+    checks. For a plain `.xz` of several blocks, a `.lz` of several members and a ZIP entry of method 95, that is the
+    start of the first damaged block or member, so the front end can keep only the checked part.
+  - `fulta_arc_test(arc, i, &damage)` decodes and discards: the archive tester.
+  - `fulta_arc_stream_damage(s, &damage)`: the report of the stream API's current entry.
+  - One RECOVER call per entry is enough for a front end to decide afterwards. Manual 3.8 shows the flow.
+- Parallel decoding (RFC-0005): `options.threads`, `FULTA_ARC_THREADS_MAX`, `fulta_arc_cpu_count()`.
+  - It covers the blocks of a multi-block xz, which is what xz 5.6 and later write by default: through the stream
+    API, and through `fulta_arc_open*` of a compressed tar, a plain `.xz` or a ZIP entry of method 95 (xz).
+  - The output and the errors are the same as with one thread.
+  - Workers never call the caller's allocator, source, sink or callbacks.
+  - Blocks in flight are fitted to `max_memory`, or to 1 GiB when it is 0.
+  - `options.executor` (`fulta_arc_executor_t`) runs the parts on the caller's own thread pool instead; the library
+    then starts no threads. The calling thread still runs parts that have not started, so a busy pool cannot stall
+    a call.
+  - 96 MiB tar.xz in 13 blocks: 1.94 s → 0.52 s with 8 threads. A plain .xz of the same, opened by index: 2.05 s →
+    0.62 s.
+  - The members of an lzip file of several members (plzip's output), opened as a plain `.lz` by index. 50 MB in 7
+    members of 8 MiB: 0.26 s → 0.07 s with 8 threads.
+  - The frames of a zstd file of several frames (pzstd's output), opened by index as a plain `.zst`. 50 MB in
+    4 MiB frames: 0.091 s → 0.030 s with 8 threads. A single frame (`zstd -T`'s output) decodes on one thread, as
+    before. A damaged frame is read again as a stream on the calling thread, so recovery still gives
+    the bytes before the damage.
+  - The blocks of one bzip2 stream (`bzip2`'s own output) past 1 MiB, opened by index as a `.bz2` or `tar.bz2`
+    (phase 3): found by a bit scan, each decoded as a stream of one block. 50 MB: 1.74 s → 0.64 s with 8 threads.
+  - The members of a BGZF gzip file (bgzip's output, SAM/BAM, tabix), opened by index as a `.gz` or `tar.gz`
+    (phase 3). 50 MB: 0.212 s → 0.055 s with 8 threads; as a tar.gz 0.299 s → 0.062 s.
+  - LZMA2 in a 7z archive, between the dictionary resets 7-Zip's multi-threaded encoder writes (phase 3). 160 MiB at
+    `-mx3` (a reset every 16 MiB): 4.50 s → 1.04 s with 8 threads (the host was loaded). At the default `-mx5` the
+    resets are 128 MiB apart, so a folder under 128 MiB gains nothing.
+  - A compressed tar opened by index (`tar.lz`, `tar.zst`, `tar.bz2`) is listed and extracted through the same
+    parallel readers as the plain file. 50 MB tars, 0 → 8 threads: `tar.zst` 0.111 s → 0.046 s, `tar.lz`
+    0.776 s → 0.212 s, `tar.bz2` 1.85 s → 0.57 s.
+  - The streams of a bzip2 file of several streams (pbzip2's output), opened by index as a plain `.bz2`. 50 MB in
+    900 kB streams: 1.93 s → 0.65 s with 8 threads (the host was loaded). A single stream (`bzip2`'s output) is split at its
+    blocks instead (below).
+  - `fulta_arc_options_t` gains two fields at its end (`threads`, `executor`). Code that zero-initializes the options needs no change, but
+    binaries compiled against the old header must be rebuilt.
 
 ### Changed
 
-### Deprecated
+- The manual is a web edition (<https://rubidus-api.github.io/fultaarc_c_lib/>) and a PDF attached to the release; `docs/manual/` is
+  gone, and `README-ko.md` is `README.ko.md`. Both READMEs are shorter.
+- Every source file has an SPDX line. `docs/provenance/MANIFEST.txt` lists each with its origin and hash, compared in `make test`;
+  `docs/provenance/standards.md` names the sources of the formats that need no clean room.
+- **ALZ method 1 (bzip2) is decoded by the clean room's own decoder**, and `vendor/bzip2_alz/` is gone (integrators: drop it and
+  its include path; compile `src/alz/*.c`, but not `src/alz/bzip2/*.c`, which is included). It is faster and takes about 18 MiB
+  while decoding, where it was about 4, now counted against `max_memory`; a stream whose end mark is damaged or missing is now reported as damaged.
+- **The ALZ reader is new**, written from the clean room's record alone (`src/alz/alz.c`; `alz.h`, `alz_glue.c` and `compat.h` are
+  gone). It also reads self-extracting files, opens encrypted files of ALZip 4.9 - 6.7 that carry a description, lists names that the
+  old one dropped (they are made safe, as in other formats), never gives out data decoded with a wrong password (entries up to
+  256 MiB), and counts what it decodes against `max_memory`.
+- **Correction:** the ALZ provenance pages and the README up to v0.1.4 said nothing of the ALZ reader goes back to `unalz`. Most of
+  it did, through a specification written from it (zlib license). That code is no longer in FultaArc.
+- **Integrators: source folders moved** (no change in the API or in decoding). A build that lists folders needs the new ones:
+  - `src/rar/rar15/` is `src/rar/15/`, `src/rar/rar15_enc/` is `src/rar/15/enc/`, `src/rar/rar15_glue.c` is
+    `src/rar/glue15.c`; `src/rar/codec/unpack20.c`, `unpack29.c` and `unpack50.c` are `src/rar/20/unpack.c`,
+    `29/unpack.c` and `50/unpack.c`.
+  - `src/rar/rar.c` keeps the archive; the RAR 4 and RAR 5 header readers are in `src/rar/container/`, and the key
+    derivations in `src/rar/29/enc/` and `src/rar/50/enc/` (new folders to compile).
+  - `src/azo/` is `src/egg/azo/`; `src/codec/quantum.c` is `src/cab/quantum.c`.
+  - `docs/provenance/` follows: `rar/15/`, `rar/15/enc/`, `egg/azo/`, `cab/quantum/`. The pages of `rar/15/enc/` have
+    short names; its README lists the old ones.
+- A compressed tar opened with `fulta_arc_open*` is held in memory only up to 64 MiB (or `max_memory`, when
+  smaller), down from 1 GiB.
+  - A larger one is listed by decoding it once and extracted by decoding it again; its entries are marked
+    `FULTA_ARC_ENTRY_SOLID`.
+  - A tar over 1 GiB is now listed: before, it stayed one wrapper entry.
+  - The wrapper is read front to back. A gzip's own member trailer is checked, not the file's last 8 bytes, and
+    trailing data after the first member is ignored.
+- The xz reader is stricter, as the format requires:
+  - a block header's padding must be zero;
+  - LZMA2 must be the last filter;
+  - a stated compressed size must not be 0.
+- An lzip file of several members (plzip's output, `cat a.lz b.lz`) is read whole, member after member, with each
+  member's end marker, sizes and CRC-32 checked. Before, `fulta_arc_open*` listed it as unsupported and the stream
+  API read its first member only.
+  - Opened by index, the members are found by walking their trailers back from the end. When that walk fails
+    (data after the last member, say), the file is read front to back, as the stream API reads it. Data after the
+    last member that does not start with `LZIP` is ignored.
+  - A single-member file is now also checked for its end marker and for using all of its data.
+- A plain `.xz` or a ZIP entry of method 95, opened by index, is now checked as strictly as the stream reader
+  checks it (D-058). Each block must end where its index record says: LZMA2 at its end byte, every byte of the
+  data used, the block padding zero, and the header's sizes, when given, those of the index. A block that fails
+  gives its bytes and then `FULTA_ARC_ERR_CORRUPT`. Before, these went unread.
+  - With `keep_damaged`, such a defect does not stop the read: every block is decoded as before, and the call ends
+    with `FULTA_ARC_DAMAGED` after the last byte. Files that opened before still give all their bytes that way.
+- `keep_damaged` recovers damage only: `FULTA_ARC_ERR_CORRUPT`, `_TRUNCATED`, `_CHECKSUM` and `_VOLUME_MISSING`
+  (D-062). A limit, IO, a wrong password and UNSUPPORTED are now returned as they are. Before, all but NOMEM and a
+  cancel became `FULTA_ARC_DAMAGED`, so a `max_memory` stop could look like a damaged file.
+- A plain `.xz`, a `.lz` of several members, a ZIP entry of method 95 and an xz read by the stream API, on one
+  thread, now give the bytes that decoded before an error, as their parallel reading already did. The bytes before an error are then the same
+  at every `threads`.
+- A gzip file of several members (`cat a.gz b.gz`, BGZF) is read whole, member after member, each with its CRC-32
+  and size, as `gzip -d` reads it. Before, only the first member was read, by `fulta_arc_open*` and by the stream
+  API. The indexed reader also checks each member's own trailer rather than the file's last 8 bytes, so data after
+  the last member is now ignored there too.
+- A bzip2 stream gives the bytes decoded before an error, and the error comes on the next read. Before, the bytes
+  of the read that met it were lost. This applies to ZIP method 12 too. The damage report of a plain `.bz2` counts
+  the streams that ended well as verified.
+- A zstd file that starts with skippable frames (pzstd's output) is recognised. Before, it was not an archive.
+- A zstd stream gives the bytes decoded before an error (data after the last frame, say), and the error comes on
+  the next read. Before, the bytes of the read that met it were lost. This applies to ZIP method 93 and 7z zstd too.
+- A plain `.xz` whose index cannot be read (a file cut short, a damaged index) is read front to back, as the stream
+  API reads it, so its first blocks still decode. Before, it gave the index's error and no bytes.
+- ZipCrypto entries (ZIP, EGG) and 7z AES folders are no longer recovered under `keep_damaged`. Their damage cannot
+  be told from a wrong password, so recovering gave garbage as DAMAGED. A 7z AES folder now gives
+  `FULTA_ARC_ERR_PASSWORD_WRONG` with `keep_damaged` too, as it did without.
+- Deflate decoding is about 8% faster on large entries:
+  - the fast code table covers codes of up to 11 bits (was 10);
+  - a match whose source starts before the current read is copied in runs from the window, not byte by byte.
 
-### Removed
+  Output is unchanged: a differential run of 2,220 generated and corrupted streams gave the same bytes and errors as
+  before.
+- Developer manual (English and Korean) rewritten: complete example programs for reading, writing
+  and editing, and a memory-management chapter (ownership, lifetimes, custom allocators, limits, per-operation
+  memory use).
 
 ### Fixed
 
+- A ZIP entry of method 95 (xz) was read only up to its stated size, so the last xz block's check was never
+  compared. The entry's CRC-32 still caught changed data. Now the xz is read to its end: the last block's check,
+  its padding and sizes (D-058), and the index all count. With `keep_damaged`, a defect kept for the end is then
+  reported as `FULTA_ARC_DAMAGED`.
+- A plain gzip, bzip2, xz, zstd, lzip or compress file opened with `fulta_arc_open*` named its entry "data" when the
+  name could not be allocated. The open now fails with `FULTA_ARC_ERR_NOMEM`, as the stream API already did.
+- A tar member whose pax record could not be copied for lack of memory got its short header name instead of an
+  error. It is now `FULTA_ARC_ERR_NOMEM`.
+- Opening a compressed tar (`tar.gz`, `tar.bz2`, `tar.xz`, `tar.Z`, `tar.lz`, ...) with `options.allocator` set no
+  longer frees the unwrap buffer through a stale allocator handle when the archive is closed (use after free).
+- `fulta_arc_edit_replace` with new data and no name leaves the entry as it was when copying the source name runs
+  out of memory; before, the edit kept a nameless entry and writing it crashed.
+- A reader that fails while searching for a signature (no signature at offset 0) now closes the volumes it opened,
+  so the next reader asks the volume callback for its own: an `x.001` split ZIP got the 7z reader's `x.002` as its
+  `x.z01`.
+- A source without `read_at` is closed when refused, both the one given to `fulta_arc_open` (also with `out`
+  NULL) and one a volume callback returns, as `arc.h` promises.
+- `fulta_arc_edit_free` called by mistake after `fulta_arc_close` with a caller allocator no longer reads the
+  closed archive (the documented order, the edit freed first, is unchanged).
+
 ### Security
+
+- The 7zAES key derivation and the code-page form of a password (ALZ, EGG) allocate their buffer at its final size,
+  so a password over 32 characters no longer leaves an unwiped copy in a freed block when the buffer grew.
 
 ## [0.1.4] - 2026-11-24
 
@@ -35,8 +183,13 @@ This project follows Keep a Changelog.
 
 ### Changed
 
-- `proven_c_lib` updated from `v0.114.0` to `v0.119.3` (fixed-buffer UTF overlap rejection and bounds checks,
-  ChaCha RNG AVX2 reseed carry fix and barrier wipe, float rounding buffer sizing, and `proven_aes_rng_t`).
+- `proven_c_lib` updated from `v0.114.0` to `v0.121.0` (fixed-buffer UTF overlap rejection and bounds checks,
+  ChaCha RNG AVX2 reseed carry fix and barrier wipe, float rounding buffer sizing, `proven_aes_rng_t`, CRC-32 folded
+  by carry-less multiply, and `proven_crc64`).
+- CRC checks are faster, with the same results. CRC-32 (ZIP, gzip, RAR and the others) and xz's CRC-64 use proven's
+  carry-less-multiply folding where the processor has it (PCLMULQDQ, PMULL), and tables elsewhere. Before, xz's
+  CRC-64 was computed a byte at a time. Streaming tar.xz takes 14% less time (1.83 s against 2.12 s on 96 MiB) and
+  streaming tar.gz 9% less (0.346 s against 0.380 s, which is libarchive's speed on this host).
 - Performance improvements: 8-block AES-NI CTR batching, static `fa_once`-initialized CRC tables for ZipCrypto and
   ALZ, `proven_crc32_update` in RAR, O(1) `clz64` and run-copy fast paths in AZO, chunked C-string reads and hoisted
   folder buffer in CAB, O(1) open-addressing hash sets in ISO/UDF, and 32 KiB UDF extraction buffer.

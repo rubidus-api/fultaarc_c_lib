@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_gzip.c - FultaArc: gzip stream reader (.gz). MIT.
  * Vectors made with Python's gzip module: a member with FNAME="hello.txt" and a raw gzip.compress() member with no
  * name. Both hold the same 900-byte plaintext (CRC-32 0x56d00dc5). Checks detection, the one entry, the name

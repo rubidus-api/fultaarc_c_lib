@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """lhamanifest.py - write tests/manifests/lha.txt from a black-box oracle's extraction of the LHA fixtures.
 
 The oracle is lhasa 0.6.0's `lha` (ISC), the binary the LHA clean room pinned in its data/L0002/pins.sha256; this

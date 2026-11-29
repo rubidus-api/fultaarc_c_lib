@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 # udfmake.py - a minimal UDF (ECMA-167 / OSTA UDF 1.02) filesystem-image maker for FultaArc's UDF reader. NOT a
 # trusted component. There is no UDF image tool on this host (no mkudffs/genisoimage), so this maker builds a
 # bridge disc from ECMA-167 by hand; each output is validated by an INDEPENDENT reader (7z, which reads UDF) with

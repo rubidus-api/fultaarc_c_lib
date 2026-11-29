@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_codepage.c - names stored in a code page come out as the right UTF-8.
  *
  * Each case builds a one-entry stored ZIP in memory whose name holds the code page's bytes, opens it with that code

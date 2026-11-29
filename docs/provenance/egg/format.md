@@ -71,7 +71,7 @@ Fixed block fields before `END`: `u8 method`, `u8 level`, `u32 unpacked_size`, `
 | `0` | Store | Raw uncompressed bytes |
 | `1` | Deflate | Raw RFC 1951 Deflate (no zlib header) |
 | `2` | bzip2 | Standard `BZh<level>` stream |
-| `3` | **AZO** | ESTsoft's method ([`../azo/`](../azo/README.md), decode-only) |
+| `3` | **AZO** | ESTsoft's method ([`azo/`](azo/README.md), decode-only) |
 | `4` | LZMA | `u8 major`, `u8 minor` (`04 41`), `u16 props_len` (`05 00`), 5-byte LZMA props + raw LZMA1 without end marker (stop at `unpacked_size`) |
 
 ---

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* arcls.c - list every entry of each archive through FultaArc's public API, one tab-separated line per entry:
  *
  *     archive  kind  name  size  crc32  flags  status

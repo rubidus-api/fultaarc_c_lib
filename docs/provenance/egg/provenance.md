@@ -21,7 +21,7 @@ by FultaArc contributors from specifications derived solely by black-box observa
 
 ## 2. Disclosed exposure in `egg-container` and neutralization by `egg-verify`
 
-In the spirit of complete engineering transparency (and recorded in `ops/DECISIONS.md` D-050):
+In the spirit of complete engineering transparency:
 
 - **What happened (`egg-container`, 2026-10-01):** While searching for which ALZip installer version still emitted AZO, the
   `egg-container` session unpacked an ALZip installer and searched its binaries for `"AZO"`, encountering UTF-16 method
@@ -68,3 +68,13 @@ In the spirit of complete engineering transparency (and recorded in `ops/DECISIO
 c391f57e8c904f0e6121bddbe6abf9e7f1ea7b2820e162148da3b7e923de7c00  egg-verify-02ef44f.bundle
 f432402877a9ecbbe99291c70573735bdaa051c4a38e950e37da4d328d9fe952  alzegg.bundle
 ```
+
+---
+
+## 6. Limits, and what FultaArc changed
+
+- **A language model** worked in both rooms and wrote `egg.c`. What it learned in training cannot be inspected.
+- **Terms of ALZip.** ALZip was run unmodified to write archives. Its license text is not quoted in this record.
+- `egg.c` was written by FultaArc on 2026-10-03 from the rooms' specifications. Changed since: 2026-10-09 the description record, CP949
+  passwords, self-extracting files and the system attribute (**format rules**, from the `fultaarc-cleanroom-alzegg` room's notes); 2026-11-10
+  local times (from the room's record) and bounds; allocation and limits (2026-10-13, 11-03, 11-24); damage reports (2026-11-28).

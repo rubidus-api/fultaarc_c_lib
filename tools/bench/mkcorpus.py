@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Write the benchmark corpus: neutral generated files, the same bytes on every run (seeded). MIT.
 
     python3 tools/bench/mkcorpus.py DIR [MiB]       (default 96 MiB in all)

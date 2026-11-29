@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* bench.c - FultaArc: time the extraction of every file of an archive into a sink that drops the bytes. MIT.
  *
  *   bench [-p PASSWORD] [-r REPEAT] [-o DIR] ARCHIVE...

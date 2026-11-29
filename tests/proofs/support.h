@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* support.h - what the proofs link in: the library's own allocation helpers and proven's heap and arena (the real
  * code, so allocation is modelled, not assumed), and a memchr model CBMC lacks. */
 #ifndef FA_PROOF_SUPPORT_H

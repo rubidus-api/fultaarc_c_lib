@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_cpio.c - cpio reader specifics not covered by the 7z-validated manifest (cpio.txt): the symlink path
  * (S_IFLNK target surfaced as the entry data) and format rejection. See D-020, T020. */
 #include "fulta/arc.h"

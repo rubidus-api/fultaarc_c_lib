@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 # isomake.py - a minimal ISO 9660 (ECMA-119) fixture-maker for FultaArc's ISO reader. NOT a trusted component.
 #
 # Plain ISO 9660 (no Joliet / Rock Ridge), level-2 uppercase names, one level of subdirectory. Each fixture is

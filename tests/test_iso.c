@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_iso.c - ISO 9660 reader safety cases not covered by the 7z-validated manifest (iso.txt): a directory cycle
  * must terminate and still list the real files once, and a root record pointing outside the image is rejected. The
  * fixtures are patched copies of basic.iso in memory. See D-020, T021. */

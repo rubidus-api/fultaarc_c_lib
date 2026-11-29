@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 # cabmake.py - a minimal Microsoft Cabinet (.cab) fixture-maker for FultaArc's CAB reader. NOT a trusted component.
 #
 # Builds CFHEADER + CFFOLDER + CFFILE + CFDATA from [MS-CAB], with Store (type 0) and MSZIP (type 1) folders. MSZIP

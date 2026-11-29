@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_threads.c - archives on different threads are independent (D-041, T029).
  *
  * Eight threads start at one barrier and each opens and extracts the same set of archives, which between them build
@@ -25,7 +26,8 @@ static pthread_barrier_t g_start;
 
 static const char *const FILES[] = {
     "zip7z/archives/zip_aes128.zip", "zip7z/archives/zip_aes256.zip", "zip7z/archives/7z_aes.7z",
-    "zip7z/archives/zip_xz.zip", "rar/rar.rar", "lha/explzh_723/h0_lh5.lzh",
+    "zip7z/archives/zip_xz.zip", "rar/20-70/rar.rar", "lha/explzh_723/h0_lh5.lzh",
+    "alz/bzip2.alz",
 };
 static unsigned char *g_data[sizeof FILES / sizeof *FILES];
 static size_t g_size[sizeof FILES / sizeof *FILES];

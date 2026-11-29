@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_encrypt.c - FultaArc writing encrypted archives (D-016). Writes a ZIP with WinZip AES (128/192/256) and
  * reads it back with the library's own, corpus-validated reader: the right password extracts to the original bytes,
  * a wrong one is rejected, and two writes use different salts. 7z encryption (7zAES) is a later increment. */
@@ -38,6 +39,21 @@ static fulta_arc_err_t write_enc(cap_t *buf, fulta_arc_encrypt_t scheme, const c
     return fulta_arc_write(FULTA_ARC_FORMAT_ZIP, &e, 1, &o, &sink);
 }
 
+/* WinZip AES (AE-2) checks a password against a 2-byte verifier only, so a wrong one passes for 1 random salt in
+   65,536; the format's real check is the HMAC over the data, which must then refuse it. Called when
+   check_password accepted a wrong password on entry `i` of a ZIP whose local header starts at `zip` + 0. */
+static void wrong_verifier_matched(fulta_arc_t *a, size_t i, const uint8_t *zip, const char *label) {
+    size_t lh = 30 + (size_t)(zip[26] | zip[27] << 8) + (size_t)(zip[28] | zip[29] << 8);
+    fprintf(stderr, "note: %s: the wrong password matched the 2-byte AES verifier (1 salt in 65,536); salt ", label);
+    for (size_t k = 0; k < 16; k++) fprintf(stderr, "%02x", zip[lh + k]);
+    fprintf(stderr, "...\n");
+    void *d = NULL; size_t n = 0;
+    fulta_arc_err_t xe = fulta_arc_extract_alloc(a, i, &d, &n);
+    fulta_arc_free(d);
+    CHECK(xe == FULTA_ARC_ERR_CHECKSUM, "%s: a wrong password past the verifier fails the MAC (got %s)", label,
+          fulta_arc_strerror(xe));
+}
+
 static void roundtrip(fulta_arc_encrypt_t scheme, const char *label) {
     uint8_t data[3000];
     for (size_t i = 0; i < sizeof data; i++) data[i] = (uint8_t)(i * 31 + 7);
@@ -65,9 +81,42 @@ static void roundtrip(fulta_arc_encrypt_t scheme, const char *label) {
     CHECK(fulta_arc_open_memory(buf.d, buf.n, &rp, &a) == FULTA_ARC_OK && a, "%s: reopen 2", label);
     if (a) {
         fulta_arc_err_t ce = fulta_arc_check_password(a, 0);
-        CHECK(ce == FULTA_ARC_ERR_PASSWORD_WRONG, "%s: wrong password -> WRONG (got %s)", label, fulta_arc_strerror(ce));
+        if (ce == FULTA_ARC_OK) wrong_verifier_matched(a, 0, buf.d, label);   /* every scheme here is ZIP AES */
+        else CHECK(ce == FULTA_ARC_ERR_PASSWORD_WRONG, "%s: wrong password -> WRONG (got %s)", label, fulta_arc_strerror(ce));
         fulta_arc_close(a);
     }
+    free(buf.d);
+}
+
+/* The same case made certain: an AES-256 entry whose salt and verifier are replaced by a salt for which "wrong"
+   derives that verifier (found by looping the roundtrip: PBKDF2-HMAC-SHA1("wrong", salt, 1000) gives 33 45 at
+   bytes 64-65). check_password accepts it, as the format says; extraction refuses it with CHECKSUM. */
+static void verifier_collision(void) {
+    static const uint8_t salt[16] = {0x60, 0xe8, 0x62, 0xe5, 0xe7, 0x4e, 0x02, 0x7a,
+                                     0x35, 0x37, 0x39, 0x49, 0x97, 0x46, 0x3d, 0xf0};
+    uint8_t data[3000];
+    for (size_t i = 0; i < sizeof data; i++) data[i] = (uint8_t)(i * 31 + 7);
+    cap_t buf = {0};
+    CHECK(write_enc(&buf, FULTA_ARC_ENCRYPT_ZIP_AES256, "s3cr3t!", data, sizeof data, "doc.bin") == FULTA_ARC_OK,
+          "collision: write");
+    if (!buf.d) return;
+    size_t lh = 30 + (size_t)(buf.d[26] | buf.d[27] << 8) + (size_t)(buf.d[28] | buf.d[29] << 8);
+    memcpy(buf.d + lh, salt, 16);
+    buf.d[lh + 16] = 0x33; buf.d[lh + 17] = 0x45;
+    fulta_arc_t *a = NULL;
+    fulta_arc_options_t rp = {.password = pw_cb};
+    g_pw = "wrong";
+    CHECK(fulta_arc_open_memory(buf.d, buf.n, &rp, &a) == FULTA_ARC_OK && a, "collision: open");
+    if (a) {
+        fulta_arc_err_t ce = fulta_arc_check_password(a, 0);
+        CHECK(ce == FULTA_ARC_OK, "collision: the verifier matches (got %s)", fulta_arc_strerror(ce));
+        void *d = NULL; size_t n = 0;
+        fulta_arc_err_t xe = fulta_arc_extract_alloc(a, 0, &d, &n);
+        fulta_arc_free(d);
+        CHECK(xe == FULTA_ARC_ERR_CHECKSUM, "collision: the MAC refuses the data (got %s)", fulta_arc_strerror(xe));
+        fulta_arc_close(a);
+    }
+    g_pw = NULL;
     free(buf.d);
 }
 
@@ -126,6 +175,7 @@ int main(void) {
     roundtrip(FULTA_ARC_ENCRYPT_ZIP_AES192, "aes192");
     roundtrip(FULTA_ARC_ENCRYPT_ZIP_AES256, "aes256");
     roundtrip(FULTA_ARC_ENCRYPT_DEFAULT, "default");
+    verifier_collision();
     roundtrip_7z(5, "7z-lzma");
     roundtrip_7z(0, "7z-store");
     roundtrip_7z_m(6, FULTA_ARC_METHOD_LZMA2, "7z-lzma2+aes");

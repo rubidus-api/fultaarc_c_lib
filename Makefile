@@ -31,18 +31,17 @@ LZMA_DEF  = -DZ7_ST
 BZ_DEF    = -DBZ_NO_STDIO
 
 # Scope: ZIP, 7z, RAR 1.4-7.0, ALZ and EGG (incl. AZO) and their codecs/crypto. ALZ/EGG/AZO were integrated from
-# the fultaarc-cleanroom-alzegg clean room (2026-10-09); $(BZA_SRCS) is ALZ's modified bzip2. src/rar/rar15/ is the
-# fultaarc-cleanroom-rar15 room's RAR 1.4 / 1.5 reader and src/rar/rar15_enc/rar15_cipher.c is the
-# fultaarc-cleanroom-rar15-enc3 room's RAR 1.5 cipher, both byte-identical (tests/tools/rar15-pin.sh, D-029, D-048);
+# the fultaarc-cleanroom-alzegg clean room (2026-10-09); is ALZ's modified bzip2. src/rar/15/ is the
+# fultaarc-cleanroom-rar15 room's RAR 1.4 / 1.5 reader and src/rar/15/enc/rar15_cipher.c is the
+# fultaarc-cleanroom-rar15-enc3 room's RAR 1.5 cipher, both byte-identical (tests/tools/rar-15-pin.sh, D-029, D-048);
 # own-code warnings apply and they are clean under them.
 OWN_SRCS    = $(wildcard src/core/*.c src/codec/*.c src/crypto/*.c src/text/*.c src/platform/*.c \
-                         src/zip/*.c src/7z/*.c src/write/*.c src/rar/*.c src/rar/codec/*.c src/alz/*.c src/egg/*.c src/azo/*.c src/filter/*.c src/tar/*.c src/ar/*.c src/cpio/*.c src/iso/*.c src/cab/*.c src/udf/*.c src/lha/*.c src/lha/lhadec/src/*.c src/rar/rar15/*.c src/rar/rar15_enc/*.c src/proven/*.c)
+                         src/zip/*.c src/7z/*.c src/write/*.c src/rar/*.c src/rar/container/*.c src/rar/codec/*.c src/rar/15/*.c src/rar/15/enc/*.c src/rar/20/*.c src/rar/29/*.c src/rar/29/enc/*.c src/rar/50/*.c src/rar/50/enc/*.c src/alz/*.c src/egg/*.c src/egg/azo/*.c src/filter/*.c src/tar/*.c src/ar/*.c src/cpio/*.c src/iso/*.c src/cab/*.c src/udf/*.c src/lha/*.c src/lha/lhadec/src/*.c src/proven/*.c)
 PROVEN_SRCS = $(wildcard vendor/proven/src/proven/*.c vendor/proven/platform/*.c vendor/proven/crypto/src/*.c vendor/proven/crypto/platform/*.c)
 LZMA_SRCS   = $(wildcard vendor/lzma/*.c)
 MINIZ_SRCS  = vendor/miniz/miniz.c
 BZ_SRCS     = vendor/bzip2/bzlib.c vendor/bzip2/decompress.c vendor/bzip2/compress.c vendor/bzip2/blocksort.c vendor/bzip2/huffman.c vendor/bzip2/crctable.c \
               vendor/bzip2/randtable.c
-BZA_SRCS    = $(patsubst vendor/bzip2/%,vendor/bzip2_alz/%,$(filter-out %/compress.c %/blocksort.c,$(BZ_SRCS)))
 ZSTD_DEF  = -DZSTD_NO_TRACE
 ZSTD_SRCS   = vendor/zstd/zstd.c
 TEST_SRCS   = $(wildcard tests/test_*.c)
@@ -51,7 +50,7 @@ TEST_SRCS   = $(wildcard tests/test_*.c)
 
 H = build/host
 H_OWN    = $(patsubst %.c,$(H)/%.o,$(OWN_SRCS))
-H_VENDOR = $(patsubst %.c,$(H)/%.o,$(PROVEN_SRCS) $(LZMA_SRCS) $(MINIZ_SRCS) $(BZ_SRCS) $(BZA_SRCS) $(ZSTD_SRCS))
+H_VENDOR = $(patsubst %.c,$(H)/%.o,$(PROVEN_SRCS) $(LZMA_SRCS) $(MINIZ_SRCS) $(BZ_SRCS) $(ZSTD_SRCS))
 H_LIB    = $(H)/libfultaarc.a
 H_TESTS  = $(patsubst tests/%.c,$(H)/tests/%,$(TEST_SRCS))
 
@@ -59,7 +58,7 @@ all: $(H_LIB)
 
 $(H)/src/%.o: src/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(OWN_WARN) $(OPT) $(SAN) $(MINIZ_DEF) $(LZMA_DEF) $(INCLUDES) -Ivendor/bzip2_alz $(DEPFLAGS) -c $< -o $@
+	$(CC) $(OWN_WARN) $(OPT) $(SAN) $(MINIZ_DEF) $(LZMA_DEF) $(INCLUDES) $(DEPFLAGS) -c $< -o $@
 
 # lhadec (src/lha/lhadec/): the LHA clean room's deliverable, in FultaArc's edition since D-038 (owner 2026-11-02:
 # allocation through proven's allocator, edited directly; the byte pin is retired).
@@ -87,10 +86,6 @@ $(H)/vendor/bzip2/%.o: vendor/bzip2/%.c
 	@mkdir -p $(dir $@)
 	$(CC) -std=c11 -w $(OPT) $(SAN) $(BZ_DEF) -Ivendor/bzip2 $(DEPFLAGS) -c $< -o $@
 
-$(H)/vendor/bzip2_alz/%.o: vendor/bzip2_alz/%.c
-	@mkdir -p $(dir $@)
-	$(CC) -std=c11 -w $(OPT) $(SAN) $(BZ_DEF) -include vendor/bzip2_alz/alz_bzip2_rename.h -Ivendor/bzip2_alz $(DEPFLAGS) -c $< -o $@
-
 $(H)/vendor/zstd/%.o: vendor/zstd/%.c
 	@mkdir -p $(dir $@)
 	$(CC) -std=c11 -w $(OPT) $(SAN) $(ZSTD_DEF) -Ivendor/zstd $(DEPFLAGS) -c $< -o $@
@@ -104,7 +99,9 @@ $(H)/tests/%: tests/%.c tests/testlib.h $(H_LIB)
 	$(CC) $(OWN_WARN) $(OPT) $(SAN) $(INCLUDES) -Itests $< $(H_LIB) -lm -lpthread -o $@
 
 test: warn $(H_TESTS)
-	@sh tests/tools/rar15-pin.sh
+	@sh tests/tools/rar-15-pin.sh
+	@sh tests/tools/alz-bzip2-pin.sh
+	@sh tests/tools/provenance-check.sh
 	@sh tests/tools/no-libc-alloc.sh
 	@fail=0; for t in $(H_TESTS); do echo "== $$t"; $$t || fail=1; done; \
 	if [ $$fail = 0 ]; then echo "make test: all passed"; else echo "make test: FAILED"; exit 1; fi
@@ -123,11 +120,16 @@ bench:
 	$(MAKE) -s OPT="-O2 -DNDEBUG" SAN="" H=build/bench build/bench/libfultaarc.a
 	$(CC) $(OWN_WARN) -O2 $(INCLUDES) tools/bench/bench.c build/bench/libfultaarc.a -lm -lpthread -o build/bench/bench
 
+# bench-libs: the library comparison harnesses (tools/bench/libs/build.sh: LIBS_CFLAGS, ZLIB, LIBARCHIVE); not part of
+# test or the gate, and a harness whose library is missing is reported NOT BUILT.
+bench-libs: bench
+	sh tools/bench/libs/build.sh
+
 # ---- Windows x64 (mingw-w64, UCRT): build only -----------------------------------------------------------------
 
 W = build/win64
 W_OWN    = $(patsubst %.c,$(W)/%.o,$(OWN_SRCS))
-W_VENDOR = $(patsubst %.c,$(W)/%.o,$(PROVEN_SRCS) $(LZMA_SRCS) $(MINIZ_SRCS) $(BZ_SRCS) $(BZA_SRCS) $(ZSTD_SRCS))
+W_VENDOR = $(patsubst %.c,$(W)/%.o,$(PROVEN_SRCS) $(LZMA_SRCS) $(MINIZ_SRCS) $(BZ_SRCS) $(ZSTD_SRCS))
 W_LIB    = $(W)/libfultaarc.a
 W_TESTS  = $(patsubst tests/%.c,$(W)/tests/%.exe,$(TEST_SRCS))
 
@@ -135,7 +137,7 @@ win64: $(W_LIB) $(W_TESTS)
 
 $(W)/src/%.o: src/%.c
 	@mkdir -p $(dir $@)
-	$(MINGW_CC) $(OWN_WARN) -O2 $(MINIZ_DEF) $(LZMA_DEF) $(INCLUDES) -Ivendor/bzip2_alz $(DEPFLAGS) -c $< -o $@
+	$(MINGW_CC) $(OWN_WARN) -O2 $(MINIZ_DEF) $(LZMA_DEF) $(INCLUDES) $(DEPFLAGS) -c $< -o $@
 
 $(W)/src/lha/lhadec/src/%.o: src/lha/lhadec/src/%.c src/lha/lhadec_shim.h src/lha/lhadec_rename.h
 	@mkdir -p $(dir $@)
@@ -161,10 +163,6 @@ $(W)/vendor/bzip2/%.o: vendor/bzip2/%.c
 	@mkdir -p $(dir $@)
 	$(MINGW_CC) -std=c11 -w -O2 $(BZ_DEF) -Ivendor/bzip2 $(DEPFLAGS) -c $< -o $@
 
-$(W)/vendor/bzip2_alz/%.o: vendor/bzip2_alz/%.c
-	@mkdir -p $(dir $@)
-	$(MINGW_CC) -std=c11 -w -O2 $(BZ_DEF) -include vendor/bzip2_alz/alz_bzip2_rename.h -Ivendor/bzip2_alz $(DEPFLAGS) -c $< -o $@
-
 $(W_LIB): $(W_OWN) $(W_VENDOR)
 	@rm -f $@
 	$(MINGW_AR) rcs $@ $^
@@ -180,13 +178,17 @@ fuzz:
 	$(MAKE) H=build/fuzz CC=clang OPT="-O1 -g" OWN_WARN="-std=c23 -Wall -Wextra" SAN="-fsanitize=address,undefined,fuzzer-no-link $(FUZZ_SAN)" build/fuzz/libfultaarc.a
 	clang -std=c23 -O1 -g -fsanitize=address,undefined,fuzzer $(FUZZ_SAN) -Iinclude tests/fuzz/fuzz_open.c build/fuzz/libfultaarc.a -lm -lpthread -o build/fuzz/fuzz_open
 
-# tsan: the threads test against a ThreadSanitizer build (clang, build/tsan). fuzz-smoke: FUZZ_SECONDS of fuzzing
+# tsan: the threads and parallel-decoding tests against a ThreadSanitizer build (clang, build/tsan). fuzz-smoke: FUZZ_SECONDS of fuzzing
 # on the saved findings and the small fixtures (tests/tools/fuzz-smoke.sh). deep: both; scripts/gate.sh runs it at t2.
 FUZZ_SECONDS ?= 120
 tsan:
 	$(MAKE) H=build/tsan CC=clang OPT="-O1 -g" OWN_WARN="-std=c23 -Wall -Wextra" SAN="-fsanitize=thread" build/tsan/libfultaarc.a
 	clang -std=c23 -O1 -g -fsanitize=thread -Iinclude -Itests tests/test_threads.c build/tsan/libfultaarc.a -lm -lpthread -o build/tsan/test_threads
 	TSAN_OPTIONS=halt_on_error=1 build/tsan/test_threads
+	clang -std=c23 -O1 -g -fsanitize=thread $(INCLUDES) -Itests tests/test_parallel.c build/tsan/libfultaarc.a -lm -lpthread -o build/tsan/test_parallel
+	TSAN_OPTIONS=halt_on_error=1 build/tsan/test_parallel
+	clang -std=c23 -O1 -g -fsanitize=thread -Iinclude -Itests tests/test_damage.c build/tsan/libfultaarc.a -lm -lpthread -o build/tsan/test_damage
+	TSAN_OPTIONS=halt_on_error=1 build/tsan/test_damage
 
 fuzz-smoke: fuzz
 	sh tests/tools/fuzz-smoke.sh $(FUZZ_SECONDS)
@@ -209,7 +211,7 @@ brute: $(H_LIB)
 clean:
 	rm -rf build/host build/win64
 
-.PHONY: all test warn win64 clean bench fuzz tsan fuzz-smoke deep prove brute
+.PHONY: all test warn win64 clean bench bench-libs fuzz tsan fuzz-smoke deep prove brute
 
 # header-dependency tracking (-MMD): rebuild an object when any header it includes changes
 -include $(H_OWN:.o=.d) $(H_VENDOR:.o=.d) $(W_OWN:.o=.d) $(W_VENDOR:.o=.d)

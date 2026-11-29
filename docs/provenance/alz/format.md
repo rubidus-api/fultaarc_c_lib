@@ -76,7 +76,7 @@ Entries with `w = 0` (folders and 0-byte files) have no method, CRC-32, sizes, o
 
 ## 5. ALZ-bzip2 (`method == 1`, `"DLZ"\x01` framing)
 
-ALZ method 1 uses standard bzip2 block entropy coding (`vendor/bzip2_alz/`) with a compact bitstream framing that saves
+ALZ method 1 uses standard bzip2 block entropy coding (`src/alz/bzip2/`) with a compact bitstream framing that saves
 178 bits per single-block stream relative to standard `BZh`:
 
 - No `BZh1`..`BZh9` 4-byte prefix; block size is always `9` (`900,000` bytes).
@@ -92,4 +92,4 @@ ALZ method 1 uses standard bzip2 block entropy coding (`vendor/bzip2_alz/`) with
 
 Standard PKWARE **ZipCrypto**: 3x32-bit key state initialized from password bytes (ALZip writes Hangul passwords as CP949;
 a UTF-8 reader tries CP949 and UTF-8), decrypting the 12-byte header and then `c` data bytes. Check byte (`header[11]`)
-matches `(mtime >> 8) & 0xFF` if descriptor bit `0x08` is set, else `(crc32 >> 24) & 0xFF`.
+is `(crc32 >> 24) & 0xFF`, whatever descriptor bit `0x08` says.

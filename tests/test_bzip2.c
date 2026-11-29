@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_bzip2.c - FultaArc: bzip2 stream reader (.bz2). MIT.
  * Vector made with Python's bz2.compress (level 9) of a 1050-byte compressible plaintext (CRC-32 0xfe2c8bcd).
  * Checks detection, the one entry, the name derived from the archive name (bzip2 stores none), a byte-exact

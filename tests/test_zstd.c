@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_zstd.c - FultaArc: Zstandard stream reader (.zst). MIT.
  * Vector made with the vendored zstd (ZSTD_compress level 6) of a 980-byte plaintext (CRC-32 0x71d5da1d). Checks
  * detection, the one entry, the name derived from the archive name (.zst stores none), a byte-exact extract, and

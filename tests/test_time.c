@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_time.c - which entry times are local, and the local DOS time a ZIP writer puts down (D-040, T028).
  *
  *   reader: FULTA_ARC_ENTRY_MTIME_LOCAL on a ZIP DOS time with no UTC extra, ALZ, RAR 1.5-4, CAB, EGG, LHA level
@@ -307,11 +308,11 @@ static void test_formats(void) {
     static const struct { const char *rel; bool local; } c[] = {
         {"alz/alzip/a1237_deflate.alz", true},
         {"alzegg/b002_ext__o86__x_sys_m4.egg", true},
-        {"rar15/s0200_two.rar", true},
-        {"rar/rar2_m1.rar", true},                        /* RAR 2.x: FTIME */
-        {"rar/rar3_m1.rar", true},                        /* RAR 3.x: FTIME */
-        {"rar/rar5_arm.rar", false},                      /* RAR 5: Unix time */
-        {"rar/rar5_fileattr.rar", false},                 /* RAR 5: FILETIME */
+        {"rar/15/s0200_two.rar", true},
+        {"rar/20-70/rar2_m1.rar", true},                        /* RAR 2.x: FTIME */
+        {"rar/20-70/rar3_m1.rar", true},                        /* RAR 3.x: FTIME */
+        {"rar/20-70/rar5_arm.rar", false},                      /* RAR 5: Unix time */
+        {"rar/20-70/rar5_fileattr.rar", false},                 /* RAR 5: FILETIME */
         {"cab/quantum10.cab", true},                      /* CAB: CFFILE date and time */
         {"lha/explzh_723/h0_lh5.lzh", true},              /* level 0: DOS time */
         {"lha/explzh_723/h2_lh5.lzh", false},             /* level 2: a UTC time beside it */
@@ -346,8 +347,8 @@ static void test_7zip_ntfs(void) {
 /* exact times, from 7z l -slt with TZ=UTC (7-Zip shows a local-time format's wall clock as it is) */
 static void test_rar_cab_times(void) {
     static const struct { const char *rel; int64_t ns; } c[] = {
-        {"rar/rar4_64bit_size.rar", INT64_C(1790893156699787900)},   /* 2026-10-01 22:19:16.6997879: EXT_TIME */
-        {"rar/rar5_arm.rar", INT64_C(1538206123209742109)},          /* 2018-09-29 07:28:43.209742109: Unix + ns */
+        {"rar/20-70/rar4_64bit_size.rar", INT64_C(1790893156699787900)},   /* 2026-10-01 22:19:16.6997879: EXT_TIME */
+        {"rar/20-70/rar5_arm.rar", INT64_C(1538206123209742109)},          /* 2018-09-29 07:28:43.209742109: Unix + ns */
         {"cab/quantum10.cab", INT64_C(1792148218000000000)},         /* 2026-10-16 10:56:58 */
     };
     for (size_t k = 0; k < sizeof c / sizeof c[0]; k++) {
@@ -360,8 +361,8 @@ static void test_rar_cab_times(void) {
     }
     /* the same file stored by RAR 4 (local, made at +09:00) and RAR 5 (UTC): 9 h apart, to RAR 4's 100 ns */
     fulta_arc_t *a4, *a5;
-    if (!open_fixture("rar/rar4_enc_data.rar", &a4)) return;
-    if (open_fixture("rar/rar5_enc_data.rar", &a5)) {
+    if (!open_fixture("rar/20-70/rar4_enc_data.rar", &a4)) return;
+    if (open_fixture("rar/20-70/rar5_enc_data.rar", &a5)) {
         const fulta_arc_entry_t *e4 = fulta_arc_entry(a4, 0), *e5 = fulta_arc_entry(a5, 0);
         int64_t d = e4 && e5 ? e4->mtime - INT64_C(32400000000000) - e5->mtime : INT64_MAX;
         CHECK(d > -100 && d <= 0, "RAR 4 local - 9 h = RAR 5 UTC (difference %lld ns)", (long long)d);

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Time FultaArc's bench against other extractors on every archive in a directory.
 
     python3 tools/bench/compare.py DIR [--password PW] [--repeat N] [--only SUBSTR]

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # run.sh - the CBMC proofs (D-041): each harness checks memory safety (bounds, pointers, signed overflow,
 # division) with unwinding assertions, so a loop the bound cuts short is a failure, not a pass.
 #   sh tests/proofs/run.sh [cbmc]            (CBMC 6.x; default: `cbmc` on PATH)

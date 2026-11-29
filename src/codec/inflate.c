@@ -1,8 +1,9 @@
+/* SPDX-License-Identifier: MIT */
 /* inflate.c - FultaArc: Deflate (RFC 1951) and Deflate64 decoder, as a pull stream. MIT.
- * Written from docs/specs/codec-deflate.md (FultaArc's format document; RFC 1951 and PKWARE's Deflate64 notes). */
+ * Written from codec-deflate.md (FultaArc's format document; RFC 1951 and PKWARE's Deflate64 notes). */
 #include "../core/internal.h"
 
-#define FAST_BITS 10
+#define FAST_BITS 11
 
 typedef struct huff {
     /* fast table: index = next FAST_BITS bits (LSB-first as read), entry = (len << 9) | sym, len 0 = slow path */
@@ -301,7 +302,7 @@ static fulta_arc_err_t inflate_read(fa_stream_t *s, void *buf, size_t n, size_t 
                 int dsym = g & 511;
                 if (dsym >= (z->d64 ? 32 : 30)) break;       /* the general path reports it */
                 int de = DEXTRA[dsym];
-                if (l + le + dl + de > bc) break;            /* 10 + 5 + 10 + 14 bits; 32 are not always enough */
+                if (l + le + dl + de > bc) break;            /* 11 + 5 + 11 + 14 bits; 32 are not always enough */
                 uint32_t len = LBASE[ls] + (uint32_t)((bb >> l) & ((1u << le) - 1));
                 uint32_t dist = DBASE[dsym] + (uint32_t)((bb >> (l + le + dl)) & ((1u << de) - 1));
                 uint64_t have = base + done;                 /* bytes of history, this call's included */
@@ -316,9 +317,14 @@ static fulta_arc_err_t inflate_read(fa_stream_t *s, void *buf, size_t n, size_t 
                         for (uint32_t k = 0; k < len; k++) o[k] = src[k];
                     }
                 } else {                                     /* starts before this call: the window, then `out` */
-                    uint64_t p = have - dist;
-                    for (uint32_t k = 0; k < len; k++, p++)
-                        o[k] = p < base ? z->window[p & z->wmask] : out[p - base];
+                    uint64_t p = have - dist;                /* p < base: the window holds [base - ring, base) */
+                    uint32_t w = base - p < len ? (uint32_t)(base - p) : len;
+                    size_t wi = (size_t)(p & z->wmask), c1 = z->wmask + 1u - wi;
+                    if (c1 > w) c1 = w;
+                    memcpy(o, z->window + wi, c1);           /* the window is not `out`: no overlap */
+                    memcpy(o + c1, z->window, w - c1);       /* the part past the ring's end, if any */
+                    /* then from out[0...]: w < len means dist == done + w, so o[k] is out[k - w] */
+                    for (uint32_t k = w; k < len; k++) o[k] = out[k - w];
                 }
                 done += len;
             }
@@ -370,6 +376,20 @@ static fulta_arc_err_t inflate_read(fa_stream_t *s, void *buf, size_t n, size_t 
     return FULTA_ARC_OK;
 }
 
+/* The input taken but not used: the whole bytes still in the bit buffer (past the byte boundary the stream ended
+ * on), then the rest of the read-ahead buffer. */
+static fulta_arc_err_t inflate_unused(fa_stream_t *s, fa_buf_t *out) {
+    inflate_stream_t *z = (inflate_stream_t *)s;
+    int drop = z->bitcnt & 7;
+    uint64_t bb = z->bitbuf >> drop;
+    uint8_t tail[8];
+    int nb = (z->bitcnt - drop) / 8;
+    for (int i = 0; i < nb; i++, bb >>= 8) tail[i] = (uint8_t)bb;
+    fulta_arc_err_t e = fa_buf_append(out, fa_bytes(tail, (size_t)nb));
+    if (!e && z->in.pos < z->in.len) e = fa_buf_append(out, fa_bytes(z->in.buf + z->in.pos, z->in.len - z->in.pos));
+    return e;
+}
+
 static void inflate_destroy(fa_stream_t *s) {
     inflate_stream_t *z = (inflate_stream_t *)s;
     fa_stream_destroy(z->src);
@@ -391,6 +411,7 @@ fulta_arc_err_t fa_dec_deflate(fa_stream_t *in, bool deflate64, uint64_t out_siz
     z->base.alloc = a;
     z->base.read = inflate_read;
     z->base.destroy = inflate_destroy;
+    z->base.unused = inflate_unused;
     *out = &z->base;
     return FULTA_ARC_OK;
 }
@@ -418,5 +439,54 @@ fulta_arc_err_t fa_dec_deflate_dict(fa_stream_t *in, uint64_t out_size, const ui
     z->base.read = inflate_read;
     z->base.destroy = inflate_destroy;
     *out = &z->base;
+    return FULTA_ARC_OK;
+}
+
+/* ---- one whole Deflate stream from memory, with no allocation (a worker's BGZF member, D-066) ---------------- */
+
+typedef struct mem_src { fa_stream_t base; const uint8_t *p; size_t n, pos; } mem_src_t;
+
+static fulta_arc_err_t mem_src_read(fa_stream_t *s, void *buf, size_t n, size_t *got) {
+    mem_src_t *m = (mem_src_t *)s;
+    size_t k = m->n - m->pos;
+    if (k > n) k = n;
+    memcpy(buf, m->p + m->pos, k);
+    m->pos += k;
+    *got = k;
+    return FULTA_ARC_OK;
+}
+
+struct fa_inflate_work { inflate_stream_t z; mem_src_t src; uint8_t window[65536]; };
+
+size_t fa_inflate_work_size(void) { return sizeof(struct fa_inflate_work); }
+
+fulta_arc_err_t fa_inflate_mem(void *work, const uint8_t *in, size_t n, uint8_t *out, size_t cap, size_t *used,
+                               size_t *out_len) {
+    struct fa_inflate_work *w = work;
+    *used = *out_len = 0;
+    memset(&w->z, 0, sizeof w->z);
+    memset(&w->src, 0, sizeof w->src);
+    w->src.base.read = mem_src_read;
+    w->src.p = in;
+    w->src.n = n;
+    w->z.window = w->window;
+    w->z.wmask = 65535;
+    w->z.src = &w->src.base;
+    fa_bytes_init(&w->z.in, &w->src.base);
+    w->z.out_size = UINT64_MAX;
+    size_t len = 0;
+    for (;;) {
+        uint8_t extra;
+        size_t g = 0;
+        bool room = len < cap;
+        fulta_arc_err_t e = inflate_read(&w->z.base, room ? out + len : &extra, room ? cap - len : 1, &g);
+        if (e) { *out_len = len; return e; }
+        if (!g) break;
+        if (!room) { *out_len = len; return FULTA_ARC_ERR_CORRUPT; }   /* more than the caller's size */
+        len += g;
+    }
+    *out_len = len;
+    size_t unread = (w->src.n - w->src.pos) + (w->z.in.len - w->z.in.pos) + (size_t)((w->z.bitcnt - (w->z.bitcnt & 7)) / 8);
+    *used = n - unread;
     return FULTA_ARC_OK;
 }

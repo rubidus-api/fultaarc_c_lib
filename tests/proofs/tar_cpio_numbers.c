@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* tar_cpio_numbers.c - CBMC proof: tar's octal/base-256 fields, pax decimals and records, and cpio's fields over
  * every N-byte input (D-041). Checked: no out-of-bounds access, no signed overflow (pax values saturate). */
 #include "support.h"

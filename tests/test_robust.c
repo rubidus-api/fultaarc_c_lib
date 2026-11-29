@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* test_robust.c - malformed input: every reader must return an error, never crash, hang or leak (run under the
  * sanitizers by make test).
  *
@@ -182,7 +183,7 @@ int main(void) {
     if (deep && atoi(deep) > 1) { g_mutants *= atoi(deep); g_rng += (uint64_t)atoi(deep); }
     run_dir("libarchive", true, 1);
     run_dir("zip7z/archives", false, 1);
-    run_dir("rar", false, 1);
+    run_dir("rar/20-70", false, 1);
     run_dir("legacy", false, 1);
     run_dir("pkzip", false, 1);
     run_dir("pkzip-made", false, 1);
@@ -196,7 +197,7 @@ int main(void) {
     run_dir("cpio", true, 1);
     run_dir("iso", true, 1);
     run_dir("cab", true, 1);
-    run_dir("rar15", true, 1);   /* the rar15 clean room's archives (RAR 1.4 / 1.5) */
+    run_dir("rar/15", true, 1);   /* the rar15 clean room's archives (RAR 1.4 / 1.5) */
     run_tree("lha", true);   /* the lhasa corpus incl. its regression/ set (truncated, hostile names, evil_pm2) */
     printf("robust: %ld inputs, %ld opened, %ld extractions returned\n", g_inputs, g_opened, g_entries);
     return t_report("test_robust");
