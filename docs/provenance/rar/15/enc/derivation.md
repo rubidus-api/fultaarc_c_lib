@@ -5,6 +5,8 @@
 - **Deliverable**: Standalone C99 library and CLI (`tools/libcleanroom/`, MIT License)
 - **Epistemic Status**: `APPROVED-PRIOR` (`AMENDMENT-2026-11-16`: `RECALL-208`, `RECALL-209`) + `DATA-DERIVED` (`Cycles 001..322`, constructively closed in `Cycle 324` `FORCED`) + `BLIND-VALIDATED` (`Cycle 323`, `Cycle 324`, `6x` `universal_decryption_gate.py`)
 
+> **External Comparison Note (FultaArc, post-clean-room):** According to an external comparison (FultaArc's clean-room sessions never inspected UnRAR source code), FultaArc's RAR 1.5 decryption algorithm is mathematically equivalent to UnRAR's algorithm while differing substantially in internal state representation, state transition equations, and implementation structure. Rather than renaming variables or porting C++ to C99, FultaArc uses a distinct mathematical formulation — a 5-word state machine reconstructed independently in place of UnRAR's 4-word state machine — where an algebraic correspondence between the two state machines accounts for generating the identical keystream: *an independently derived, mathematically equivalent realization of the RAR 1.5 stream cipher.*
+
 ---
 
 ## 1. Executive Summary & Scope

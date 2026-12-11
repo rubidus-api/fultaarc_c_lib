@@ -15,6 +15,8 @@ SHA-256 `1fd0002b6d00443552837502962deb18c9119f090b1cd1a279f53372cf36e5cf`).
 16-bit general registers (about 64 bits of state) as an architectural hint; on 2026-11-15 it was first decided not to use it, and on 2026-11-16 it was approved as a low-confidence prior that the data may override. The family of four
 16-bit words seeded by CRC-32 that cycle 218 searched was refuted; the generator that was found has five 16-bit words. The pages keep the room's text.
 
+**External comparison note (FultaArc, post-clean-room).** According to an external comparison (FultaArc's clean-room sessions never inspected UnRAR source code), FultaArc's RAR 1.5 decryption algorithm is mathematically equivalent to UnRAR's algorithm while differing substantially in internal state representation, state transition equations, and implementation structure. Rather than renaming variables or porting C++ to C99, FultaArc uses a distinct mathematical formulation — a 5-word state machine reconstructed independently in place of UnRAR's 4-word state machine — where an algebraic correspondence between the two state machines accounts for generating the identical keystream: *an independently derived, mathematically equivalent realization of the RAR 1.5 stream cipher.*
+
 ## Published Reports, Specifications & Interactive Guides
 
 | Document | Language | What it contains |
@@ -32,7 +34,7 @@ SHA-256 `1fd0002b6d00443552837502962deb18c9119f090b1cd1a279f53372cf36e5cf`).
 
 ## The room's file names
 
-The pages keep the room's text; only their file names and the links between them are FultaArc's. Inside the pages and the
+The pages keep the room's text; only their file names, the links between them, and clearly marked FultaArc notes are FultaArc's. Inside the pages and the
 release bundles they carry the room's names, and other paths there (`tools/...`, `work/...`, `docs/...`) are the room's too:
 
 | Here | In the room and the bundles |

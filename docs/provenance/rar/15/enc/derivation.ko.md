@@ -5,6 +5,8 @@
 - **산출물**: 독립 실행형 C99 라이브러리 및 CLI (`tools/libcleanroom/`, 순수 MIT 라이선스)
 - **인식론적 분류**: `APPROVED-PRIOR` (`AMENDMENT-2026-11-16`: `RECALL-208`, `RECALL-209`) + `DATA-DERIVED` (`Cycles 001..322`, `Cycle 324` `FORCED`로 구성적 연결 완료) + `BLIND-VALIDATED` (`Cycle 323`, `Cycle 324`, `universal_decryption_gate.py` 6회 전수 통과)
 
+> **외부 비교 참고 (FultaArc, 클린룸 종료 후 외부 의견 반영):** 외부 검토 의견에 따르면(FultaArc 클린룸 세션은 UnRAR 소스코드를 열람하지 않았음), FultaArc의 RAR 1.5 복호화 알고리즘은 UnRAR의 알고리즘과 수학적으로 동치이지만 내부 상태의 표현과 상태 전이식, 구현 구조가 상당히 다릅니다. 두 소스의 연산을 대조해 보면 단순히 변수명을 바꾸거나 C++ 코드를 C99로 옮긴 것이 아니라, UnRAR의 4워드 상태 기계를 5워드 상태 기계로 재구성한 별도의 수학적 표현을 사용하며, 두 상태 기계 사이에 대응 관계를 설정해 동일한 키스트림을 생성한다는 것을 대수적으로 설명할 수 있습니다. 즉, *RAR 1.5 스트림 암호의 독립적으로 유도된 수학적 동치 실현(An independently derived, mathematically equivalent realization of the RAR 1.5 stream cipher)*입니다.
+
 ---
 
 ## 1. 요약 및 문서 목적

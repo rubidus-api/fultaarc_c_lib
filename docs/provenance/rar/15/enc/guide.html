@@ -213,6 +213,9 @@
 </nav>
 
 <main>
+<div style="border-left:4px solid #9b1b30;background:#fdf2f4;padding:12px 16px;border-radius:6px;margin:0 0 18px;color:#1d1618;">
+  <strong>External Comparison Note (FultaArc, post-clean-room):</strong> According to an external comparison (FultaArc's clean-room sessions never inspected UnRAR source code), FultaArc's RAR 1.5 decryption algorithm is mathematically equivalent to UnRAR's algorithm while differing substantially in internal state representation, state transition equations, and implementation structure. Rather than renaming variables or porting C++ to C99, FultaArc uses a distinct mathematical formulation &mdash; a 5-word state machine reconstructed independently in place of UnRAR's 4-word state machine &mdash; where an algebraic correspondence between the two state machines accounts for generating the identical keystream: <em>An independently derived, mathematically equivalent realization of the RAR 1.5 stream cipher.</em>
+</div>
 
 <section id="s0" class="card">
   <h2>0. Black-Box Oracle Contract and Phase 0 Ground Facts</h2>

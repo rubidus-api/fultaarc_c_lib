@@ -11,6 +11,7 @@ This project follows Keep a Changelog.
 ### Documentation
 
 - Neutralized dual-license wording across `docs/provenance/README.md`, `README.md`, `README.ko.md`, standalone format specifications, manuals, and C99 reference headers/sources to state `MIT OR BSD-2-Clause` (2-Clause BSD License) directly; rebuilt manual PDF/HTML release assets and GitHub Pages.
+- Added an external comparison note across all RAR 1.5 encryption algorithm documents (`docs/provenance/rar/15/enc/`, `docs/provenance/README.md`, and the `rar15-enc` standalone HTML specs) describing the 5-word state-machine representation as an independently derived, mathematically equivalent realization of the RAR 1.5 stream cipher (distinct from UnRAR's 4-word state machine in internal representation, transition equations, and structure).
 
 ## [0.2.1] - 2026-12-11
 
