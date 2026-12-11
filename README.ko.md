@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) — **FultaArc v0.2.1** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko-html.zip)
+**한국어** | [English](README.md) — **FultaArc v0.2.2** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-ko-html.zip)
 
 # FultaArc
 
@@ -82,7 +82,7 @@ ALZ  ComicInfo.xml         41  Deflate    ok
 
 ## 상태
 
-0.2.1입니다. 릴리스마다 Linux x86-64에서 GCC 14로 AddressSanitizer와 UndefinedBehaviorSanitizer를, clang으로 ThreadSanitizer와 libFuzzer를 돌리고,
+0.2.2입니다. 릴리스마다 Linux x86-64에서 GCC 14로 AddressSanitizer와 UndefinedBehaviorSanitizer를, clang으로 ThreadSanitizer와 libFuzzer를 돌리고,
 Windows x64 빌드를 Windows 11에서 실행합니다. 빅엔디언, 32비트, ARM, macOS에서는 시험하지 않았습니다. 1.0 전에는 부 버전 사이에 API가 바뀔 수 있으며
 변경 이력에 적습니다.
 

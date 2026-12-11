@@ -1,4 +1,4 @@
-[한국어](README.ko.md) | **English** — **FultaArc v0.2.1** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko-html.zip)
+[한국어](README.ko.md) | **English** — **FultaArc v0.2.2** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-ko-html.zip)
 
 # FultaArc
 
@@ -84,7 +84,7 @@ streams, writing and editing.
 
 ## Status
 
-0.2.1. Each release is tested on Linux x86-64 with GCC 14 under AddressSanitizer and UndefinedBehaviorSanitizer, with ThreadSanitizer and
+0.2.2. Each release is tested on Linux x86-64 with GCC 14 under AddressSanitizer and UndefinedBehaviorSanitizer, with ThreadSanitizer and
 libFuzzer under clang, and the Windows x64 build is run on Windows 11. It has not been tested on big-endian machines, 32-bit systems,
 ARM or macOS. Before 1.0, the API may change between minor versions; the changelog says how.
 

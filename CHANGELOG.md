@@ -6,6 +6,12 @@ This project follows Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-11
+
+### Documentation
+
+- Neutralized dual-license wording across `docs/provenance/README.md`, `README.md`, `README.ko.md`, standalone format specifications, manuals, and C99 reference headers/sources to state `MIT OR BSD-2-Clause` (2-Clause BSD License) directly; rebuilt manual PDF/HTML release assets and GitHub Pages.
+
 ## [0.2.1] - 2026-12-11
 
 ### Added
