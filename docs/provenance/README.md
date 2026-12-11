@@ -86,7 +86,7 @@ Every room operated under six standing rules:
 
 ## Dual License for Decompression Analyses & Reference Algorithms
 
-Strictly for the clean-room **decompression format analyses, algorithm specifications (`rar/`, `rar/15/`, `rar/15/enc/`, `alz/`, `egg/`, `egg/azo/`, `lha/`, `cab/quantum/`), diagrams, and published standalone ISO C99 reference decoders**, you may use, copy, modify, and redistribute them under **either** the project's **MIT License** (`LICENSE`) **or** the **2-Clause BSD License (`BSD-2-Clause`)** matching `libarchive`'s `COPYING` below (`SPDX-License-Identifier: MIT OR BSD-2-Clause`), so that `libarchive` and other BSD-licensed projects can adopt the findings and reference implementations directly. FultaArc's main library sources (`include/`, `src/`) remain under `LICENSE` (MIT License).
+Strictly for the clean-room **decompression format analyses, algorithm specifications (`rar/`, `rar/15/`, `rar/15/enc/`, `alz/`, `egg/`, `egg/azo/`, `lha/`, `cab/quantum/`), diagrams, and published standalone ISO C99 reference decoders**, you may use, copy, modify, and redistribute them under **either** the project's **MIT License** (`LICENSE`) **or** the **2-Clause BSD License (`BSD-2-Clause`)** below (`SPDX-License-Identifier: MIT OR BSD-2-Clause`). FultaArc's main library sources (`include/`, `src/`) remain under `LICENSE` (MIT License).
 
 ```text
 Copyright (c) 2026 FultaArc contributors

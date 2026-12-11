@@ -17,7 +17,7 @@ This project follows Keep a Changelog.
 
 - Deflate builds its code tables by doubling and zeroes less for each entry: 20,000 small entries take 14% less time.
 - The manual: the Korean in plain style; threads, ALZ memory and which ALZ entries are recovered brought up to date.
-- Dual-licensed the 8 clean-room decompression format analyses, specifications, diagrams, and standalone ISO C99 reference decoders under `MIT OR BSD-2-Clause` (identical to `libarchive`'s `COPYING`) in `docs/provenance/README.md` and on GitHub Pages; FultaArc's main library (`include/`, `src/`) remains under the MIT License.
+- Dual-licensed the 8 clean-room decompression format analyses, specifications, diagrams, and standalone ISO C99 reference decoders under `MIT OR BSD-2-Clause` (2-Clause BSD License) in `docs/provenance/README.md` and on GitHub Pages; FultaArc's main library (`include/`, `src/`) remains under the MIT License.
 
 ### Documentation
 

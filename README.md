@@ -91,7 +91,7 @@ ARM or macOS. Before 1.0, the API may change between minor versions; the changel
 ## Documents
 
 - The manual: [web](https://rubidus-api.github.io/fultaarc_c_lib/en/index.html), and a PDF with each release.
-- [Offline Format Specs & ISO C99 Decoders](https://rubidus-api.github.io/fultaarc_c_lib/en/spec/index.html): single-file HTML specifications, SVG/Canvas diagrams, SHA-256 provenance anchors, and C99 reference decoders (dual-licensed `MIT OR BSD-2-Clause`, compatible with `libarchive`).
+- [Offline Format Specs & ISO C99 Decoders](https://rubidus-api.github.io/fultaarc_c_lib/en/spec/index.html): single-file HTML specifications, SVG/Canvas diagrams, SHA-256 provenance anchors, and C99 reference decoders (dual-licensed `MIT OR BSD-2-Clause`).
 - [Provenance](docs/provenance/README.md): how each decoder was made. [Third-party notices](THIRD_PARTY_NOTICES.md).
 - [Changelog](CHANGELOG.md). [How RAR 1.5's encryption was worked out](docs/provenance/rar/15/enc/README.md), with the
   [reproducible evidence](https://github.com/rubidus-api/fultaarc_c_lib/releases/tag/v0.1.4) attached to v0.1.4.

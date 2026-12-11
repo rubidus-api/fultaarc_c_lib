@@ -89,7 +89,7 @@ Windows x64 빌드를 Windows 11에서 실행합니다. 빅엔디언, 32비트, 
 ## 문서
 
 - 매뉴얼: [웹판](https://rubidus-api.github.io/fultaarc_c_lib/ko/index.html), 릴리스마다 PDF.
-- [오프라인 포맷 명세·C99 디코더 (단일 HTML)](https://rubidus-api.github.io/fultaarc_c_lib/ko/spec/index.html): 클린룸 8종 포맷 명세, SVG/Canvas 도해, SHA-256 출처 앵커, 검증된 ISO C99 디코더 (`MIT OR BSD-2-Clause` 듀얼 라이선스, `libarchive` 호환).
+- [오프라인 포맷 명세·C99 디코더 (단일 HTML)](https://rubidus-api.github.io/fultaarc_c_lib/ko/spec/index.html): 클린룸 8종 포맷 명세, SVG/Canvas 도해, SHA-256 출처 앵커, 검증된 ISO C99 디코더 (`MIT OR BSD-2-Clause` 듀얼 라이선스).
 - [출처 기록](docs/provenance/README.md): 디코더를 만든 과정. [서드파티 고지](THIRD_PARTY_NOTICES.md).
 - [변경 이력](CHANGELOG.md). [RAR 1.5 암호를 밝힌 과정](docs/provenance/rar/15/enc/README.md)과, v0.1.4에 첨부된
   [재현 가능한 증거](https://github.com/rubidus-api/fultaarc_c_lib/releases/tag/v0.1.4).
