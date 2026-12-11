@@ -1,5 +1,5 @@
 # Every source file: SHA-256, pin, origin, path. Made and compared by tests/tools/provenance-check.sh, which explains the words.
-515af635b43c8d8a8765b7a6329affcca2de469f2c06e7f70b620a8d8e7792eb own standard include/fulta/arc.h
+acb3fb0429db16abb0e40aed9c0913d7af3d313101dfef8c1534fa04525c4f80 own standard include/fulta/arc.h
 2a7fff7d39fc1919321f7819e8044368ab1ed0012cb5aaba068ff5c1f72ab883 own standard src/7z/sevenzip.c
 3860a7ff13634ca502236f67a3cfae15930a4600266291f11603e82cf8c867e8 amended alz src/alz/alz.c
 c99ae9abe7afb743262fa78b4d5e713b9cd292ceaae22ca7277c23ba0edddee1 own standard src/alz/alz_bzip2.c
@@ -11,7 +11,7 @@ d20671e51a5a2f603c8be7e7258df46c3666c5dccacec5fe4fe47008a43af45f own standard sr
 41102b5934390bb6e561fe546fdd07a04031579c719a55fc4ec7d9f5f6a32f1c amended cab/quantum src/cab/quantum.c
 f3876fad49bf257e3da61cb0b5f7446a9b92273fd143587af021a96c8c64e02d own standard src/codec/codecs.c
 db9b2769088dd1a698e6f837952bcdb05d7e4f710608e4e80773e252f7029a55 own standard src/codec/compress.c
-a0f79d3075d4611548cc7e6f8c7b2c0b63e386e3a6fadd930fc1938fbae1fc5f own standard src/codec/inflate.c
+c3e71bc1174336aad63dc16fc0bb65d69a0d6566eff67e01b90293cdfa842ee7 own standard src/codec/inflate.c
 f52c9195368b124fe9f15fb7050c65eea5e1c324be855baa5c1e3d25b33f395a own standard src/codec/legacy.c
 ab9fa7b91056f70dfb17908e3ff2ab94e49ba3ef44337afb4843af996bd79405 own standard src/codec/lzx.c
 5f085261acdbe70e9f5fc854258d993c120814f4edf703352e1ec13f5cd0c263 own standard src/codec/xz.c

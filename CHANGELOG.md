@@ -6,6 +6,27 @@ This project follows Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-11
+
+### Added
+
+- Brand icon and multi-size favicons (`#9b1b30` press emblem: `.ico`, `.png`, `.svg`) and DS-G12 language-first GitHub Pages layout.
+- Standalone offline single-file HTML format specifications (`{en,ko}/spec/*.html`) for the 8 clean-room decoders (RAR 2.0-7.0, RAR 1.4/1.5, RAR 1.5 encryption, ALZ, EGG, AZO, LHA/LZH, CAB Quantum) with inline SVG architecture/bitstream diagrams, HTML5 Canvas interactive labs, SHA-256 provenance anchors, citations, and verified standalone ISO C99 reference decoders.
+
+### Changed
+
+- Deflate builds its code tables by doubling and zeroes less for each entry: 20,000 small entries take 14% less time.
+- The manual: the Korean in plain style; threads, ALZ memory and which ALZ entries are recovered brought up to date.
+- Dual-licensed the 8 clean-room decompression format analyses, specifications, diagrams, and standalone ISO C99 reference decoders under `MIT OR BSD-2-Clause` (identical to `libarchive`'s `COPYING`) in `docs/provenance/README.md` and on GitHub Pages; FultaArc's main library (`include/`, `src/`) remains under the MIT License.
+
+### Documentation
+
+- RAR 1.5 encryption: a note on what the approved prior `RECALL-208` was, by the room's ledger.
+- `docs/provenance/rar/format.md` and `algorithm.md`: a summary of the RAR 2.0 - 7.0 formats and decoders. `LICENSES.md` there carries the
+  notices of libarchive and rardecode, which their specification was written from.
+- README: the encryption of RAR 2.0 / 2.6 archives is not supported (such entries give `UNSUPPORTED`). It said "all generations, encryption".
+- AZO's patent KR101049699B1: the registered claims, read from the gazette (`docs/provenance/egg/azo/provenance.md`).
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

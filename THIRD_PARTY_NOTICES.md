@@ -28,7 +28,7 @@ terms, is set out per format in `docs/provenance/`.
 | Yoshihiko Mino, PMarc 2.00 and PMext 2.22 | freeware, no use for profit | run privately as a black box by the LHA clean room to observe `-pm2-`; not redistributed; no PMarc source or format description was read |
 | RunCPM (Mockba the Borg) | MIT | built and run by the LHA clean room as the CP/M runtime for the PMarc programs; nothing of it is in FultaArc |
 | libarchive 3.7.7, RAR and RAR 5 readers | BSD-2-Clause | read by the `rar-spec` room to write RAR 2.0-7.0's specification; its test archives are private test data |
-| nwaples/rardecode | BSD-2-Clause | read by the `rar-spec` room for the same specification |
+| nwaples/rardecode | BSD-2-Clause | read by the `rar-spec` room for the same specification; both notices: `docs/provenance/rar/LICENSES.md` |
 | RARLAB's RAR 5.0 technical note | published by RARLAB | read by the `rar-spec` room |
 | RAR 2.50, 3.93, 6.24, 7.12, WinRAR 2.90, UnRAR 7.3.1 | their own terms | run as black boxes to make and test archives; UnRAR's source was not read; not redistributed |
 | ALZip 4.9 to 12.37 | its own terms | run as a black box by the ALZ, EGG and AZO rooms; not inspected, not redistributed |

@@ -69,12 +69,6 @@ static inline fulta_arc_err_t bits(inflate_stream_t *z, int n, uint32_t *v) {
     return FULTA_ARC_OK;
 }
 
-static uint32_t rev(uint32_t v, int n) {
-    uint32_t r = 0;
-    for (int i = 0; i < n; i++) { r = (r << 1) | (v & 1); v >>= 1; }
-    return r;
-}
-
 /* Build from code lengths; returns CORRUPT on over-subscription, or an incomplete set other than the allowed ones. */
 static fulta_arc_err_t build(huff_t *h, const uint8_t *len, int n, bool is_dist) {
     memset(h->count, 0, sizeof h->count);
@@ -98,20 +92,20 @@ static fulta_arc_err_t build(huff_t *h, const uint8_t *len, int n, bool is_dist)
     for (int i = 0; i < n; i++)
         if (len[i]) h->symbol[offs[len[i]]++] = (uint16_t)i;
     h->nsym = used;
-    memset(h->fast, 0, sizeof h->fast);
-    /* canonical codes; fill the fast table for codes of up to FAST_BITS bits */
-    uint32_t code = 0;
+    /* The fast table holds the codes of up to FAST_BITS bits, bit-reversed. It is grown a length at a time: the table for
+     * l-1 bits twice over is the table for l bits without the codes of length l, which are then put in. `r` is the next
+     * code, reversed: adding 1 to it carries downwards from bit l-1, and appending a 0 bit leaves it as it is. */
+    uint32_t r = 0;
     int k = 0;
-    for (int l = 1; l < 16; l++) {
+    h->fast[0] = 0;
+    for (int l = 1; l <= FAST_BITS; l++) {
+        memcpy(h->fast + (1u << (l - 1)), h->fast, sizeof h->fast[0] << (l - 1));
         for (int c = 0; c < h->count[l]; c++, k++) {
-            if (l <= FAST_BITS) {
-                uint32_t r = rev(code, l);
-                for (uint32_t f = r; f < (1u << FAST_BITS); f += 1u << l)
-                    h->fast[f] = (uint16_t)((l << 9) | h->symbol[k]);
-            }
-            code++;
+            h->fast[r] = (uint16_t)((l << 9) | h->symbol[k]);
+            uint32_t bit = 1u << (l - 1);
+            while (r & bit) { r ^= bit; bit >>= 1; }
+            r |= bit;
         }
-        code <<= 1;
     }
     return FULTA_ARC_OK;
 }
@@ -397,9 +391,25 @@ static void inflate_destroy(fa_stream_t *s) {
     fa_release(s->alloc, z);
 }
 
+/* Zeroed but for the read-ahead buffer and the tables, which are written before they are read: they are most of the
+ * block, and an archive of many small entries makes one of these for each. */
+static inflate_stream_t *inflate_new(proven_allocator_t a) {
+    inflate_stream_t *z = fa_alloc(a, sizeof *z);
+    if (!z) return NULL;
+    memset(&z->base, 0, sizeof z->base);
+    z->src = NULL;
+    z->d64 = z->final = false;
+    z->out_size = z->produced = z->bitbuf = z->wtotal = 0;
+    z->bitcnt = z->state = 0;
+    z->window = NULL;
+    z->wmask = z->stored_left = z->copy_len = z->copy_dist = 0;
+    z->err = FULTA_ARC_OK;
+    return z;
+}
+
 fulta_arc_err_t fa_dec_deflate(fa_stream_t *in, bool deflate64, uint64_t out_size, fa_stream_t **out) {
     proven_allocator_t a = in->alloc;
-    inflate_stream_t *z = fa_zalloc(a, 1, sizeof *z);
+    inflate_stream_t *z = inflate_new(a);
     if (!z) { fa_stream_destroy(in); return FULTA_ARC_ERR_NOMEM; }
     z->window = fa_alloc(a, 65536);
     if (!z->window) { fa_release(a, z); fa_stream_destroy(in); return FULTA_ARC_ERR_NOMEM; }
@@ -424,7 +434,7 @@ fulta_arc_err_t fa_dec_deflate(fa_stream_t *in, bool deflate64, uint64_t out_siz
 fulta_arc_err_t fa_dec_deflate_dict(fa_stream_t *in, uint64_t out_size, const uint8_t *dict, size_t dictlen,
                                     fa_stream_t **out) {
     proven_allocator_t a = in->alloc;
-    inflate_stream_t *z = fa_zalloc(a, 1, sizeof *z);
+    inflate_stream_t *z = inflate_new(a);
     if (!z) { fa_stream_destroy(in); return FULTA_ARC_ERR_NOMEM; }
     z->window = fa_alloc(a, 65536);
     if (!z->window) { fa_release(a, z); fa_stream_destroy(in); return FULTA_ARC_ERR_NOMEM; }

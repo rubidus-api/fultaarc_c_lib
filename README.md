@@ -1,4 +1,4 @@
-[한국어](README.ko.md) | **English** — **FultaArc v0.2.0** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-ko-html.zip)
+[한국어](README.ko.md) | **English** — **FultaArc v0.2.1** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko-html.zip)
 
 # FultaArc
 
@@ -62,7 +62,7 @@ streams, writing and editing.
 |---|---|---|
 | ZIP | Store, Deflate, Deflate64, BZip2, LZMA, xz, PPMd, Zstandard, Shrink, Reduce, Implode; ZipCrypto, WinZip AES, PKWARE AES; Zip64, split | Store, Deflate, BZip2, LZMA, PPMd, Zstandard; WinZip AES; split; editing |
 | 7z | every coder and filter of 7-Zip 25.01, Zstandard, BCJ2, AES, encrypted names, solid, split | Copy, LZMA, LZMA2, Deflate, BZip2, PPMd, filters, AES, encrypted names, split; editing |
-| RAR 1.4 - 7.0 | all generations, encryption, solid, volumes, self-extracting | no |
+| RAR 1.4 - 7.0 | all generations, solid, volumes, self-extracting; encryption of 1.4, 1.5, 3, 4 and 5 and later (not 2.0 / 2.6) | no |
 | ALZ, EGG | Deflate, BZip2, LZMA, AZO; ZipCrypto, AES, LEA; volumes, self-extracting | no |
 | LHA/LZH, CAB | `-lh0-` to `-lh7-`, LArc, PMarc; MSZIP, LZX, Quantum, sets | no |
 | tar, cpio, ar, ISO 9660, UDF | pax, GNU, v7; Joliet, Rock Ridge, zisofs | no |
@@ -84,13 +84,14 @@ streams, writing and editing.
 
 ## Status
 
-0.2.0. Each release is tested on Linux x86-64 with GCC 14 under AddressSanitizer and UndefinedBehaviorSanitizer, with ThreadSanitizer and
+0.2.1. Each release is tested on Linux x86-64 with GCC 14 under AddressSanitizer and UndefinedBehaviorSanitizer, with ThreadSanitizer and
 libFuzzer under clang, and the Windows x64 build is run on Windows 11. It has not been tested on big-endian machines, 32-bit systems,
 ARM or macOS. Before 1.0, the API may change between minor versions; the changelog says how.
 
 ## Documents
 
 - The manual: [web](https://rubidus-api.github.io/fultaarc_c_lib/en/index.html), and a PDF with each release.
+- [Offline Format Specs & ISO C99 Decoders](https://rubidus-api.github.io/fultaarc_c_lib/en/spec/index.html): single-file HTML specifications, SVG/Canvas diagrams, SHA-256 provenance anchors, and C99 reference decoders (dual-licensed `MIT OR BSD-2-Clause`, compatible with `libarchive`).
 - [Provenance](docs/provenance/README.md): how each decoder was made. [Third-party notices](THIRD_PARTY_NOTICES.md).
 - [Changelog](CHANGELOG.md). [How RAR 1.5's encryption was worked out](docs/provenance/rar/15/enc/README.md), with the
   [reproducible evidence](https://github.com/rubidus-api/fultaarc_c_lib/releases/tag/v0.1.4) attached to v0.1.4.

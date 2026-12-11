@@ -11,6 +11,10 @@ SHA-256 `1fd0002b6d00443552837502962deb18c9119f090b1cd1a279f53372cf36e5cf`).
 | `src/rar/15/enc/rar15.h`, `rar15_cipher.h` | FultaArc's headers for it | - |
 | `src/rar/glue15.c` | FultaArc's code that calls it | `tests/test_rar_15.c` |
 
+**A note on wording (FultaArc's).** Where these pages say "small 16-bit word-state machine" or the like (`RECALL-208`), the room's ledger says more exactly: the owner proposed the 8086's four
+16-bit general registers (about 64 bits of state) as an architectural hint; on 2026-11-15 it was first decided not to use it, and on 2026-11-16 it was approved as a low-confidence prior that the data may override. The family of four
+16-bit words seeded by CRC-32 that cycle 218 searched was refuted; the generator that was found has five 16-bit words. The pages keep the room's text.
+
 ## Published Reports, Specifications & Interactive Guides
 
 | Document | Language | What it contains |

@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) — **FultaArc v0.2.0** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.0/FultaArc-manual-v0.2.0-ko-html.zip)
+**한국어** | [English](README.md) — **FultaArc v0.2.1** — [Pages](https://rubidus-api.github.io/fultaarc_c_lib/) — [PDF(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.1/FultaArc-manual-v0.2.1-ko-html.zip)
 
 # FultaArc
 
@@ -61,7 +61,7 @@ ALZ  ComicInfo.xml         41  Deflate    ok
 |---|---|---|
 | ZIP | Store, Deflate, Deflate64, BZip2, LZMA, xz, PPMd, Zstandard, Shrink, Reduce, Implode; ZipCrypto, WinZip AES, PKWARE AES; Zip64, 분할 | Store, Deflate, BZip2, LZMA, PPMd, Zstandard; WinZip AES; 분할; 편집 |
 | 7z | 7-Zip 25.01의 모든 코더와 필터, Zstandard, BCJ2, AES, 이름 암호화, 솔리드, 분할 | Copy, LZMA, LZMA2, Deflate, BZip2, PPMd, 필터, AES, 이름 암호화, 분할; 편집 |
-| RAR 1.4~7.0 | 모든 세대, 암호화, 솔리드, 분할, 자동 풀림 | 쓰지 않음 |
+| RAR 1.4~7.0 | 모든 세대, 솔리드, 분할, 자동 풀림. 1.4, 1.5, 3, 4, 5 이후의 암호화(2.0 / 2.6은 안 됨) | 쓰지 않음 |
 | ALZ, EGG | Deflate, BZip2, LZMA, AZO; ZipCrypto, AES, LEA; 분할, 자동 풀림 | 쓰지 않음 |
 | LHA/LZH, CAB | `-lh0-`~`-lh7-`, LArc, PMarc; MSZIP, LZX, Quantum, 세트 | 쓰지 않음 |
 | tar, cpio, ar, ISO 9660, UDF | pax, GNU, v7; Joliet, Rock Ridge, zisofs | 쓰지 않음 |
@@ -82,13 +82,14 @@ ALZ  ComicInfo.xml         41  Deflate    ok
 
 ## 상태
 
-0.2.0입니다. 릴리스마다 Linux x86-64에서 GCC 14로 AddressSanitizer와 UndefinedBehaviorSanitizer를, clang으로 ThreadSanitizer와 libFuzzer를 돌리고,
+0.2.1입니다. 릴리스마다 Linux x86-64에서 GCC 14로 AddressSanitizer와 UndefinedBehaviorSanitizer를, clang으로 ThreadSanitizer와 libFuzzer를 돌리고,
 Windows x64 빌드를 Windows 11에서 실행합니다. 빅엔디언, 32비트, ARM, macOS에서는 시험하지 않았습니다. 1.0 전에는 부 버전 사이에 API가 바뀔 수 있으며
 변경 이력에 적습니다.
 
 ## 문서
 
 - 매뉴얼: [웹판](https://rubidus-api.github.io/fultaarc_c_lib/ko/index.html), 릴리스마다 PDF.
+- [오프라인 포맷 명세·C99 디코더 (단일 HTML)](https://rubidus-api.github.io/fultaarc_c_lib/ko/spec/index.html): 클린룸 8종 포맷 명세, SVG/Canvas 도해, SHA-256 출처 앵커, 검증된 ISO C99 디코더 (`MIT OR BSD-2-Clause` 듀얼 라이선스, `libarchive` 호환).
 - [출처 기록](docs/provenance/README.md): 디코더를 만든 과정. [서드파티 고지](THIRD_PARTY_NOTICES.md).
 - [변경 이력](CHANGELOG.md). [RAR 1.5 암호를 밝힌 과정](docs/provenance/rar/15/enc/README.md)과, v0.1.4에 첨부된
   [재현 가능한 증거](https://github.com/rubidus-api/fultaarc_c_lib/releases/tag/v0.1.4).

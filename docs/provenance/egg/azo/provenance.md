@@ -18,10 +18,12 @@ rounds of clean-room black-box analysis (`azo-blackbox`, 22 commits) and extende
   **2029-07-17**). Consistent with FultaArc's policy (`src/egg/azo/azo.c` decodes only; FultaArc writes only ZIP and 7z), **no
   AZO compressor/encoder was written, prototyped, or described**.
 
-- **The patent's claims, as published** (Google Patents' page of KR101049699B1, read 2026-11-29; the gazette itself was not read): the
-  title is "데이터의 압축방법" (method of compressing data). Claim 1 is deleted; claim 2, the only independent one, begins
-  "컴퓨터 데이터를 압축하는 방법으로서" (as a method of compressing computer data); claims 3 and 4 depend on it. This page draws no
-  legal conclusion from that.
+- **The patent's claims**, read from the registered gazette (announced 2011-07-15) on 2026-11-30. The title is "데이터의 압축방법" (method of
+  compressing data). Claim 1 is deleted. Claim 2, the only independent one, begins "컴퓨터 데이터를 압축하는 방법으로서" (as a method of
+  compressing computer data) and lists four steps: extracting repeated strings from the original data, encoding them into the compressed
+  data, encoding the rest by LZ77 into it, and computing and storing probabilities in it. Claims 3 and 4 depend on it. No claim is to
+  decompressing, to an apparatus, to a medium or to a program. This page draws no legal conclusion; the patent's present status and
+  patents in other countries were not examined.
 
 ---
 
