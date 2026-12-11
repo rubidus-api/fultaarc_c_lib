@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALZ 아카이브 포맷 (ALZip) — FultaArc v0.2.2</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22%239b1b30%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2215.36%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2264.00%22%20y1%3D%2234.56%22%20x2%3D%22192.00%22%20y2%3D%2234.56%22%2F%3E%3Cline%20x1%3D%22128.00%22%20y1%3D%2234.56%22%20x2%3D%22128.00%22%20y2%3D%22108.80%22%2F%3E%3Cline%20x1%3D%2237.12%22%20y1%3D%2270.40%22%20x2%3D%22218.88%22%20y2%3D%2270.40%22%2F%3E%3Cpolyline%20points%3D%2237.12%2C70.40%2037.12%2C218.88%20218.88%2C218.88%20218.88%2C70.40%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%228.91%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%22115.71%22%20y1%3D%2251.20%22%20x2%3D%22140.29%22%20y2%3D%2251.20%22%2F%3E%3Cline%20x1%3D%22115.71%22%20y1%3D%2289.60%22%20x2%3D%22140.29%22%20y2%3D%2289.60%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2264.00%22%20cy%3D%2234.56%22%20r%3D%2212.60%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%22192.00%22%20cy%3D%2234.56%22%20r%3D%2212.60%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2230.21%22%20y%3D%22210.43%22%20width%3D%22195.58%22%20height%3D%2217.66%22%20rx%3D%225.12%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%22108.80%22%20y%3D%2258.88%22%20width%3D%2238.40%22%20height%3D%2223.04%22%20rx%3D%225.12%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2260.16%22%20y%3D%22108.80%22%20width%3D%22135.68%22%20height%3D%2220.48%22%20rx%3D%225.63%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2265.28%22%20y%3D%22136.96%22%20width%3D%22125.44%22%20height%3D%2216.64%22%20rx%3D%223.58%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2265.28%22%20y%3D%22161.28%22%20width%3D%22125.44%22%20height%3D%2216.64%22%20rx%3D%223.58%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2265.28%22%20y%3D%22185.60%22%20width%3D%22125.44%22%20height%3D%2216.64%22%20rx%3D%223.58%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="alternate" hreflang="en" href="../../en/spec/alz.html">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f7f4f5;
+  --bg-code: #f5f2f3;
+  --fg: #1d1618;
+  --muted: #5c4b50;
+  --line: #e4d8dc;
+  --accent: #9b1b30;
+  --accent-deep: #741222;
+  --accent-soft: #fdf2f4;
+  --ok: #1b6b43;
+  --ok-soft: #eef8f2;
+  --warn: #8c4a08;
+  --warn-soft: #fef6ec;
+  --shadow: 0 2px 10px rgba(38, 12, 18, 0.06);
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+html[data-theme="dark"] {
+  --bg: #141012;
+  --bg-soft: #1d1719;
+  --bg-code: #20191c;
+  --fg: #f0e8ea;
+  --muted: #b8a4aa;
+  --line: #382a2f;
+  --accent: #e05268;
+  --accent-deep: #ff7a8e;
+  --accent-soft: #2b161b;
+  --ok: #5cd094;
+  --ok-soft: #12281d;
+  --warn: #f0a854;
+  --warn-soft: #2a1d10;
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  line-height: 1.65;
+  font-size: 15.5px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, kbd { font-family: var(--mono); }
+code {
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.08em 0.36em;
+  font-size: 0.88em;
+}
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 2px solid var(--accent);
+  backdrop-filter: blur(8px);
+}
+.topbar-in {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.brand-mark svg { width: 28px; height: 28px; display: block; border-radius: 6px; }
+.brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.btn-accent:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #ffffff; }
+
+/* Shell layout */
+.shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.shell-wide {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+@media (max-width: 980px) {
+  .shell { grid-template-columns: 1fr; }
+  .toc-rail { position: static !important; max-height: none !important; }
+}
+.toc-rail {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.toc-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.toc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.toc-list a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--fg);
+}
+.toc-list a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.toc-sub { padding-left: 14px; font-size: 12px !important; color: var(--muted) !important; }
+
+/* Hero & banners */
+.hero {
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-soft) 100%);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.hero h1 { margin: 4px 0 8px; font-size: 28px; line-height: 1.22; }
+.hero p.tagline { margin: 0 0 12px; color: var(--muted); font-size: 15.5px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.pill-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.save-banner {
+  background: var(--ok-soft);
+  border: 1px solid var(--ok);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  margin-top: 12px;
+}
+
+/* Sections */
+section.sec {
+  margin-top: 30px;
+  padding-top: 8px;
+}
+section.sec > h2 {
+  font-size: 20px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 6px;
+  margin: 0 0 14px;
+  color: var(--fg);
+}
+h3 { font-size: 16.5px; margin: 18px 0 8px; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px 16px;
+  box-shadow: var(--shadow);
+}
+.card-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.card-val { font-size: 14px; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13.8px;
+  display: block;
+  overflow-x: auto;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--bg-soft);
+  font-weight: 700;
+  color: var(--fg);
+}
+tr:nth-child(even) td { background: rgba(155, 27, 48, 0.02); }
+.mono-cell { font-family: var(--mono); font-size: 12.2px; word-break: break-all; }
+
+/* Blockquotes & lists */
+blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+}
+ul.checklist { padding-left: 20px; }
+ul.checklist li { margin-bottom: 6px; }
+
+/* SVG classes (paired with spec_diagrams.py) */
+.svg-wrap {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.svg-wrap svg { width: 100%; height: auto; min-width: 640px; display: block; font-family: var(--sans); }
+.svg-title { fill: var(--fg); }
+.svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; }
+.svg-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.6; }
+.svg-box-soft { fill: var(--bg-soft); stroke: var(--line); stroke-width: 1.4; }
+.svg-head { fill: var(--fg); }
+.svg-accent { fill: var(--accent); }
+.svg-ok { fill: var(--ok); }
+.svg-text { fill: var(--fg); font-family: var(--mono); }
+.svg-muted { fill: var(--muted); }
+
+/* Interactive lab box (paired with spec_diagrams.py) */
+.lab-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.lab-head { font-weight: 700; font-size: 15px; margin-bottom: 10px; color: var(--accent); }
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+.lab-controls input, .lab-controls select, .lab-controls button {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+.lab-controls button {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lab-controls button:hover { background: var(--accent-deep); }
+.lab-canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  display: block;
+}
+html[data-theme="dark"] .lab-canvas { filter: invert(0.92) hue-rotate(180deg); }
+.lab-out {
+  margin: 10px 0 0;
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+
+/* Code headers & action bars */
+.code-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.code-box pre { margin: 0; border: 0; border-radius: 0; max-height: 520px; }
+
+/* Embedded provenance documents */
+details.prov-doc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  margin: 12px 0;
+}
+details.prov-doc > summary {
+  cursor: pointer;
+  padding: 11px 15px;
+  font-weight: 700;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  list-style: none;
+}
+details.prov-doc[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px 10px 0 0;
+}
+.prov-body { padding: 14px 18px; }
+
+/* Catalog grid */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.fmt-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.fmt-card h3 { margin: 8px 0 6px; font-size: 18px; }
+.fmt-card p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.fmt-meta { font-family: var(--mono); font-size: 12px; color: var(--fg); margin-bottom: 12px; word-break: break-all; }
+
+footer.page-foot {
+  margin-top: 38px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media print {
+  .topbar, .toc-rail, .btn, .lab-controls { display: none !important; }
+  .shell { display: block; }
+  pre, .code-box pre { max-height: none !important; white-space: pre-wrap; word-break: break-word; }
+  details.prov-doc { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#9b1b30"/><g fill="none" stroke="#ffffff" stroke-width="15.36" stroke-linecap="round" stroke-linejoin="round"><line x1="64.00" y1="34.56" x2="192.00" y2="34.56"/><line x1="128.00" y1="34.56" x2="128.00" y2="108.80"/><line x1="37.12" y1="70.40" x2="218.88" y2="70.40"/><polyline points="37.12,70.40 37.12,218.88 218.88,218.88 218.88,70.40"/></g><g fill="none" stroke="#ffffff" stroke-width="8.91" stroke-linecap="round"><line x1="115.71" y1="51.20" x2="140.29" y2="51.20"/><line x1="115.71" y1="89.60" x2="140.29" y2="89.60"/></g><circle cx="64.00" cy="34.56" r="12.60" fill="#ffffff"/><circle cx="192.00" cy="34.56" r="12.60" fill="#ffffff"/><rect x="30.21" y="210.43" width="195.58" height="17.66" rx="5.12" fill="#ffffff"/><rect x="108.80" y="58.88" width="38.40" height="23.04" rx="5.12" fill="#ffffff"/><rect x="60.16" y="108.80" width="135.68" height="20.48" rx="5.63" fill="#ffffff"/><rect x="65.28" y="136.96" width="125.44" height="16.64" rx="3.58" fill="#ffffff"/><rect x="65.28" y="161.28" width="125.44" height="16.64" rx="3.58" fill="#ffffff"/><rect x="65.28" y="185.60" width="125.44" height="16.64" rx="3.58" fill="#ffffff"/></svg></span>
+      <span>
+        <span>FultaArc</span><br>
+        <span class="brand-sub">ALZ (ALZ\x01 / DLZ\x01 BZip2) · Grade 2+ · MIT / BSD-2-Clause · ISO C99</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navigation">
+      <a class="btn" href="../index.html">FultaArc 첫 화면</a>
+      <a class="btn" href="../manual/index.html">매뉴얼</a>
+      <a class="btn" href="index.html">전체 포맷 목록</a>
+      <a class="btn btn-accent" href="../../en/spec/alz.html" hreflang="en">English</a>
+      <button type="button" class="btn" onclick="faToggleTheme()">테마 전환</button>
+      <button type="button" class="btn" onclick="window.print()">인쇄 / PDF</button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="toc-rail" aria-label="목차">
+    <div class="toc-title">목차</div>
+    <ul class="toc-list">
+      <li><a href="#sec-summary">1. 포맷 요약 및 클린룸 출처(Provenance)</a></li>
+      <li><a href="#sec-diagrams">2. 구조 및 비트스트림 도해 (SVG)</a></li>
+      <li><a href="#sec-lab">3. 대화형 시각화 실습기 (HTML5 Canvas)</a></li>
+      <li><a href="#sec-safety">4. C99 메모리 안전성 및 경계 검증 기준</a></li>
+      <li><a href="#sec-anchors">5. 암호학적 출처 앵커 (SHA-256)</a></li>
+      <li><a href="#sec-provdocs">6. 전체 클린룸 명세 및 출처 기록 원문</a></li>
+      <li><a class="toc-sub" href="#doc-readme-md">README.md</a></li><li><a class="toc-sub" href="#doc-format-md">format.md</a></li><li><a class="toc-sub" href="#doc-derivation-md">derivation.md</a></li><li><a class="toc-sub" href="#doc-provenance-md">provenance.md</a></li>
+      <li><a href="#sec-c99">7. 검증된 ISO C99 참조 디코더 (MIT OR BSD-2-Clause)</a></li>
+      <li><a href="#sec-cite">8. 인용 방법 및 검증 절차</a></li>
+      <li><a href="#sec-license">9. 듀얼 라이선스: MIT 또는 BSD-2-Clause</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="pills">
+        <span class="pill pill-accent">증적 등급: 2+</span>
+        <span class="pill pill-ok">MIT OR BSD-2-Clause · ISO C99 Verified</span>
+        <span class="pill">FultaArc v0.2.2</span>
+      </div>
+      <h1>ALZ 아카이브 포맷 (ALZip)</h1>
+      <p class="tagline">가변 폭 파일 헤더, ALZ 전용 DLZ\x01 BZip2 프레이밍, Deflate 청크 구조를 갖춘 한국형 아카이브</p>
+      <div><strong>Magic / Signature:</strong> <code>ALZ\x01 | BLZ\x01 | DLZ\x01 | CLZ\x01..03</code></div>
+      <div class="save-banner">오프라인 자립형 문서: 이 HTML 파일 하나만 저장(Ctrl+S / Cmd+S)하면 포맷 명세, SHA-256 출처 증적, 대화형 도해, 다운로드 가능한 C99 헤더/소스, MIT OR BSD-2-Clause 듀얼 라이선스 전문이 모두 유지됩니다.</div>
+    </div>
+
+    <section class="sec" id="sec-summary">
+      <h2>1. 포맷 요약 및 클린룸 출처(Provenance)</h2>
+      <div class="meta-grid">
+        <div class="card">
+          <div class="card-label">클린룸 방식</div>
+          <div class="card-val">제로 베이스 블랙박스 클린룸(ALZip 4.9~12.37 입출력 관측) 후 독립 격리 세션에서 기록만으로 리더 재구현.</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Permitted Sources</div>
+          <div class="card-val">ALZip 4.9, 5.03, 6.7, 8.12, 8.6, 12.37 블랙박스 생성물 관측, 공개 RFC 1951 Deflate 규격.</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Excluded Sources</div>
+          <div class="card-val">unalz, ESTsoft 비공개 소스/SDK, ALZip 바이너리 역어셈블/strings/objdump 전면 배제.</div>
+        </div>
+        <div class="card">
+          <div class="card-label">C99 참조 파일</div>
+          <div class="card-val">
+            <code>alz_c99.h</code> (62 lines)<br>
+            <code>alz_c99.c</code> (661 lines)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-diagrams">
+      <h2>2. 구조 및 비트스트림 도해 (SVG)</h2>
+      <div class="svg-wrap"><svg viewBox="0 0 980 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ALZ Container & Volume Stream Layout"><defs>
+  <marker id="fa-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b1b30"/>
+  </marker>
+  <marker id="fa-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+  </marker>
+</defs>
+<text x="14" y="24" font-size="14" font-weight="700" class="svg-title">(1) ALZ 컨테이너 및 분할 볼륨 스트림 구조</text>
+<rect x="14" y="42" width="135" height="68" rx="6" class="svg-box-accent"/>
+<text x="24" y="64" font-size="12" font-weight="700" class="svg-accent">ALZ\x01 (8 B)</text>
+<text x="24" y="82" font-size="11" class="svg-text">41 4C 5A 01</text>
+<text x="24" y="98" font-size="10.5" class="svg-muted">0A 00 + u16 vol#</text>
+
+<line x1="149" y1="76" x2="177" y2="76" stroke="#9b1b30" stroke-width="2" marker-end="url(#fa-arr)"/>
+
+<rect x="181" y="42" width="275" height="68" rx="6" class="svg-box"/>
+<text x="191" y="64" font-size="12" font-weight="700" class="svg-head">BLZ\x01 로컬 파일 헤더</text>
+<text x="191" y="82" font-size="11" class="svg-text">u16 nlen | u8 attr | u32 dt | u8 desc | u8 0</text>
+<text x="191" y="98" font-size="10.5" class="svg-muted">w = desc&gt;&gt;4 (1/2/4/8B) | enc = desc&amp;1</text>
+
+<line x1="456" y1="76" x2="484" y2="76" stroke="#9b1b30" stroke-width="2" marker-end="url(#fa-arr)"/>
+
+<rect x="488" y="42" width="245" height="68" rx="6" class="svg-box"/>
+<text x="498" y="64" font-size="12" font-weight="700" class="svg-head">가변 크기/암호/페이로드</text>
+<text x="498" y="82" font-size="11" class="svg-text">u16 meth | u32 CRC | c, u (w B each)</text>
+<text x="498" y="98" font-size="10.5" class="svg-muted">[12B ZipCrypto] + c bytes payload</text>
+
+<line x1="733" y1="76" x2="761" y2="76" stroke="#9b1b30" stroke-width="2" marker-end="url(#fa-arr)"/>
+
+<rect x="765" y="42" width="200" height="68" rx="6" class="svg-box-ok"/>
+<text x="775" y="64" font-size="12" font-weight="700" class="svg-ok">CLZ\x01..03 볼륨 끝</text>
+<text x="775" y="82" font-size="11" class="svg-text">CLZ\x01 + 8B + CLZ\x02</text>
+<text x="775" y="98" font-size="10.5" class="svg-muted">중간 볼륨(.a00)은 CLZ\x03</text>
+
+<rect x="14" y="132" width="951" height="82" rx="6" class="svg-box-soft"/>
+<text x="26" y="156" font-size="12" font-weight="700" class="svg-head">분할 볼륨(.alz -> .a00 -> .a01) 재조립 규칙</text>
+<text x="26" y="177" font-size="11" class="svg-text">[.alz: 8B head + slice_0 + 16B CLZ\x03]  +  [.a00: 8B head + slice_1 + 16B CLZ\x03]  +  [.a01: 8B head + slice_2 + 16B CLZ\x02]</text>
+<text x="26" y="198" font-size="11" class="svg-muted">각 볼륨의 8B 헤더와 16B 꼬리를 제거하고 연결하면 단일 연속 레코드 스트림이 형성됨 (레코드·페이로드가 볼륨 경계에서 임의 분할 가능)</text>
+</svg></div>
+      <div class="svg-wrap"><svg viewBox="0 0 980 215" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ALZ-BZip2 DLZ Framing vs Standard BZip2"><defs>
+  <marker id="fa-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b1b30"/>
+  </marker>
+  <marker id="fa-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+  </marker>
+</defs>
+<text x="14" y="24" font-size="14" font-weight="700" class="svg-title">(2) ALZ Method 1 (DLZ\x01) BZip2 디코딩 파이프라인</text>
+<rect x="14" y="42" width="210" height="72" rx="6" class="svg-box-accent"/>
+<text x="24" y="64" font-size="12" font-weight="700" class="svg-accent">DLZ\x01 비트스트림 프레임</text>
+<text x="24" y="83" font-size="11" class="svg-text">0x444C5A01 (32b) -&gt; Block</text>
+<text x="24" y="101" font-size="10.5" class="svg-muted">0x444C5A02 (32b) -&gt; EOF</text>
+
+<line x1="224" y1="78" x2="256" y2="78" stroke="#9b1b30" stroke-width="2" marker-end="url(#fa-arr)"/>
+
+<rect x="260" y="42" width="225" height="72" rx="6" class="svg-box"/>
+<text x="270" y="64" font-size="12" font-weight="700" class="svg-head">엔트로피 복호 (MSB-first)</text>
+<text x="270" y="83" font-size="11" class="svg-text">24b origPtr | Bitmap | 2..6 Trees</text>
+<text x="270" y="101" font-size="10.5" class="svg-muted">MTF Selectors + RUNA/RUNB + EOB</text>
+
+<line x1="485" y1="78" x2="517" y2="78" stroke="#9b1b30" stroke-width="2" marker-end="url(#fa-arr)"/>
+
+<rect x="521" y="42" width="215" height="72" rx="6" class="svg-box"/>
+<text x="531" y="64" font-size="12" font-weight="700" class="svg-head">역 BWT (t2/t4 4단계) + RLE1</text>
+<text x="531" y="83" font-size="11" class="svg-text">900 KB 고정 블록(레벨 9)</text>
+<text x="531" y="101" font-size="10.5" class="svg-muted">4x identical byte -&gt; repeat count</text>
+
+<line x1="736" y1="78" x2="768" y2="78" stroke="#9b1b30" stroke-width="2" marker-end="url(#fa-arr)"/>
+
+<rect x="772" y="42" width="193" height="72" rx="6" class="svg-box-ok"/>
+<text x="782" y="64" font-size="12" font-weight="700" class="svg-ok">헤더 CRC-32 대조</text>
+<text x="782" y="83" font-size="11" class="svg-text">블록 CRC 생략 (178b 절약)</text>
+<text x="782" y="101" font-size="10.5" class="svg-muted">ISO 3309 CRC-32 vs BLZ header</text>
+
+<rect x="14" y="132" width="951" height="66" rx="6" class="svg-box-soft"/>
+<text x="26" y="156" font-size="11.5" font-weight="700" class="svg-head">메서드 디스패치 요약</text>
+<text x="26" y="178" font-size="11" class="svg-text">method 0: Store (c == u)   |   method 1: DLZ\x01 ALZ-BZip2 (ae_bzip2.c)   |   method 2 / 3: Raw RFC 1951 Deflate   |   &gt;3: UNSUPPORTED</text>
+</svg></div>
+    </section>
+
+    <section class="sec" id="sec-lab">
+      <h2>3. 대화형 시각화 실습기 (HTML5 Canvas)</h2>
+      
+<div class="lab-box">
+  <h3 style="margin-top:0;">대화형 ALZ 디스크립터 및 DLZ 역-BWT 시각화 (Canvas)</h3>
+  <div class="lab-controls">
+<label>디스크립터 바이트 (Hex):
+  <select id="alzDesc" onchange="drawAlz()">
+    <option value="0x20">0x20 (w=2, plain)</option>
+    <option value="0x41">0x41 (w=4, ZipCrypto)</option>
+    <option value="0x80">0x80 (w=8, Zip64-scale)</option>
+    <option value="0x00">0x00 (w=0, empty/dir)</option>
+  </select>
+</label>
+<label>BWT 샘플 입력:
+  <input id="alzTxt" type="text" value="BANANA!" maxlength="14" size="12" oninput="drawAlz()">
+</label></div>
+  <canvas id="fmtCanvas" width="860" height="162" style="width:100%;max-width:860px;border:1px solid var(--border);border-radius:6px;background:var(--card);"></canvas>
+</div>
+<script>(function(){
+window.drawAlz = function() {
+  const cv = document.getElementById("fmtCanvas"); if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const dark = document.documentElement.dataset.theme === "dark";
+  const d = parseInt(document.getElementById("alzDesc").value, 16);
+  const w = d >> 4, enc = d & 1;
+  const txt = document.getElementById("alzTxt").value || "BANANA!";
+  // Compute BWT of txt + '$'
+  const s = txt + "$", n = s.length;
+  const rots = []; for (let i = 0; i < n; i++) rots.push(s.slice(i) + s.slice(0, i));
+  rots.sort();
+  const L = rots.map(r => r[n - 1]).join("");
+  const orig = rots.indexOf(s);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = dark ? "#2a1218" : "#fdf2f4"; ctx.strokeStyle = "#9b1b30"; ctx.lineWidth = 1.5;
+  ctx.fillRect(14, 14, 830, 52); ctx.strokeRect(14, 14, 830, 52);
+  ctx.fillStyle = dark ? "#f4b4bf" : "#9b1b30"; ctx.font = "bold 13px monospace";
+  ctx.fillText(`Descriptor 0x${d.toString(16).padStart(2,'0')} -> size width w = ${w} bytes/field | ZipCrypto = ${enc ? 'YES (+12B header)' : 'NO'} | header = ${w ? 13+6+2*w : 13} B + nlen`, 26, 44);
+  ctx.fillStyle = dark ? "#f1f5f9" : "#111827"; ctx.font = "bold 12px monospace";
+  ctx.fillText(`BWT Inverse Walk ("DLZ\x01"): origPtr = ${orig}   L = "${L}"   F = "${rots.map(r=>r[0]).join('')}"`, 16, 94);
+  const bw = Math.min(48, Math.floor(810 / n));
+  for (let i = 0; i < n; i++) {
+    const x = 16 + i * (bw + 4), y = 108;
+    ctx.fillStyle = (i === orig) ? "#9b1b30" : (dark ? "#1e293b" : "#eef2f7");
+    ctx.fillRect(x, y, bw, 48);
+    ctx.strokeStyle = "#9b1b30"; ctx.strokeRect(x, y, bw, 48);
+    ctx.fillStyle = (i === orig) ? "#ffffff" : (dark ? "#f1f5f9" : "#111827");
+    ctx.font = "bold 13px monospace";
+    ctx.fillText(L[i], x + bw/2 - 4, y + 20);
+    ctx.font = "10px monospace";
+    ctx.fillText("#" + i, x + 6, y + 40);
+  }
+};
+window.addEventListener("DOMContentLoaded", window.drawAlz);})();</script>
+    </section>
+
+    <section class="sec" id="sec-safety">
+      <h2>4. C99 메모리 안전성 및 경계 검증 기준</h2>
+      <ul class="checklist"><li>헤더 <code>bitmask</code> 바이트로 결정되는 가변 길이(<code>1/2/4/8</code> 바이트) 필드를 잔여 입력 크기와 매 단계 대조해 정수 오버플로우 차단.</li><li><code>DLZ\x01</code> BZip2 프레이밍을 표준 <code>BZh</code> 스트림으로 안전 변환하며 출력 상한을 검증.</li><li>기본 해제 상한(<code>max_unpacked = 64 MiB</code>) 및 매 엔트리 CRC-32 일치 검증으로 압축 폭탄 및 손상 데이터 거부.</li><li>암호화 엔트리(<code>encrypted == true</code>)를 명시적으로 감지해 <code>ALZ_C99_ERR_ENCRYPTED</code>로 안전 종료.</li></ul>
+    </section>
+
+    <section class="sec" id="sec-anchors">
+      <h2>5. 암호학적 출처 앵커 (SHA-256)</h2>
+      <h3>클린룸 번들 및 기록 SHA-256 앵커</h3>
+      <table>
+        <thead><tr><th>SHA-256</th><th>Clean-Room Bundle / Record File</th></tr></thead>
+        <tbody><tr><td class="mono-cell">f432402877a9ecbbe99291c70573735bdaa051c4a38e950e37da4d328d9fe952</td><td>alzegg.bundle (fultaarc-cleanroom-alzegg)</td></tr><tr><td class="mono-cell">41288daabe24458cddb43b50a1947d2edd18fc7bedc8e775e7db9d979841b970</td><td>alz-decoder.bundle (initial version)</td></tr></tbody>
+      </table>
+
+      <h3>저장소 탑재 원본 파일 (docs/provenance/MANIFEST.txt)</h3>
+      <table>
+        <thead><tr><th>SHA-256</th><th>Pin</th><th>Repository Source Path</th></tr></thead>
+        <tbody><tr><td class="mono-cell">3860a7ff13634ca502236f67a3cfae15930a4600266291f11603e82cf8c867e8</td><td><code>amended</code></td><td class="mono-cell">src/alz/alz.c</td></tr><tr><td class="mono-cell">b4649678639d16aa8f0cf54a27074a8edd41068fde618851966f334553e72c1b</td><td><code>pinned</code></td><td class="mono-cell">src/alz/bzip2/ae_bzip2.c</td></tr></tbody>
+      </table>
+
+      <p>빌드 시점에 계산된 내장 C99 참조 파일 SHA-256 다이제스트:</p>
+      <pre><code id="sha-c99-out">sha256sum alz_c99.h alz_c99.c
+# f505796dc74243dbf90ecf14afbc63cf287b5a6449b2de4121039e6780909a79  alz_c99.h
+# 837a2facc0d1274ea19cd350a8d07575cad8d59f6dc7bc8814bb517e7d126dca  alz_c99.c</code></pre>
+    </section>
+
+    <section class="sec" id="sec-provdocs">
+      <h2>6. 전체 클린룸 명세 및 출처 기록 원문</h2>
+      <details class="prov-doc" id="doc-readme-md" open>
+  <summary>docs/provenance/alz/README.md</summary>
+  <div class="prov-body"><h2 id="doc-readme-md-h1">ALZ</h2>
+<p>FultaArc reads ESTsoft&#x27;s ALZ archive format (<code>.alz</code>, split volumes <code>.a00</code>, <code>.a01</code>, ..., and self-extracting programs) with <code>src/alz/</code>, written from the record of a black-box clean room (<code>fultaarc-cleanroom-alzegg</code>) and, for ALZ&#x27;s cut-down bzip2, with that room&#x27;s own decoder. Four pages document it:</p>
+<table><thead><tr><th>Page</th><th>What it answers</th></tr></thead><tbody>
+<tr><td><a href="#doc-format-md"><code>format.md</code></a></td><td>how ALZ headers, variable-width sizes, split volumes, ZipCrypto, and <code>DLZ\x01</code> bzip2 framing work</td></tr>
+<tr><td><a href="#doc-derivation-md"><code>derivation.md</code></a></td><td>how each rule was derived from ALZip 4.9–12.37 outputs alone and verified against <code>unalz 0.65</code></td></tr>
+<tr><td><a href="#doc-provenance-md"><code>provenance.md</code></a></td><td>what FultaArc ships, which part came from where, and SHA-256 evidence anchors</td></tr>
+</tbody></table></div>
+</details><details class="prov-doc" id="doc-format-md" open>
+  <summary>docs/provenance/alz/format.md</summary>
+  <div class="prov-body"><h2 id="doc-format-md-h1">ALZ — format specification</h2>
+<p>ALZ is ESTsoft&#x27;s older archive format (<code>.alz</code>, split volumes <code>.a00</code>, <code>.a01</code>, ...), written by ALZip by default up to 7.x and on demand in later versions. ESTsoft has published no specification. All multi-byte integers are little-endian unless explicitly stated otherwise.</p>
+<hr>
+<h3 id="doc-format-md-h2">1. Record stream layout</h3>
+<p>An ALZ archive is a sequence of records prefixed by 4-byte signatures:</p>
+<table><thead><tr><th>Signature (bytes)</th><th>Little-endian <code>u32</code></th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>41 4C 5A 01</code> (<code>&quot;ALZ&quot;\x01</code>)</td><td><code>0x015A4C41</code></td><td>Archive header (start of file)</td></tr>
+<tr><td><code>42 4C 5A 01</code> (<code>&quot;BLZ&quot;\x01</code>)</td><td><code>0x015A4C42</code></td><td>Local file/directory header, immediately followed by payload</td></tr>
+<tr><td><code>43 4C 5A 01</code> (<code>&quot;CLZ&quot;\x01</code>)</td><td><code>0x015A4C43</code></td><td>Central directory sentinel (carries no file listing in ALZip 4.9–12.37)</td></tr>
+<tr><td><code>43 4C 5A 02</code> (<code>&quot;CLZ&quot;\x02</code>)</td><td><code>0x025A4C43</code></td><td>End of archive</td></tr>
+<tr><td><code>43 4C 5A 03</code> (<code>&quot;CLZ&quot;\x03</code>)</td><td><code>0x035A4C43</code></td><td>End of split volume tail</td></tr>
+</tbody></table>
+<hr>
+<h3 id="doc-format-md-h3">2. Archive header</h3>
+<p>After <code>&quot;ALZ&quot;\x01</code>, 4 header bytes follow (<code>0A 00</code> plus two bytes, 8 bytes total). On split continuation volumes (<code>.a00</code>, <code>.a01</code>, ...), the last two bytes encode the 16-bit volume number (<code>1</code> for <code>.a00</code>, incrementing per volume).</p>
+<hr>
+<h3 id="doc-format-md-h4">3. Local file header (<code>&quot;BLZ&quot;\x01</code>)</h3>
+<p>Fixed 9 bytes after <code>&quot;BLZ&quot;\x01</code>:</p>
+<table><thead><tr><th>Offset</th><th>Size</th><th>Field</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td><code>2</code></td><td><code>name_len</code></td></tr>
+<tr><td><code>2</code></td><td><code>1</code></td><td>DOS/ALZ attributes (<code>0x01</code> read-only, <code>0x02</code> hidden, <code>0x04</code> system, <code>0x10</code> folder, <code>0x20</code> file)</td></tr>
+<tr><td><code>3</code></td><td><code>4</code></td><td>MS-DOS modification date/time (local wall-clock time; high 16 bits date, low 16 bits time)</td></tr>
+<tr><td><code>7</code></td><td><code>1</code></td><td>Descriptor byte</td></tr>
+<tr><td><code>8</code></td><td><code>1</code></td><td>Reserved (<code>0</code> in all observed archives)</td></tr>
+</tbody></table>
+<p>Descriptor byte:</p>
+<ul><li><code>0x01</code>: encrypted with ZipCrypto</li><li><code>0x08</code>: data descriptor mode (changes the ZipCrypto check byte rule, never observed set in ALZip 4.9–12.37)</li><li><code>0xF0</code>: byte width <code>w = descriptor &gt;&gt; 4</code> of the compressed and uncompressed size fields (<code>0</code>, <code>1</code>, <code>2</code>, <code>4</code>, or <code>8</code>)</li></ul>
+<p>When <code>w &gt; 0</code>, these fields follow before the filename:</p>
+<table><thead><tr><th>Size</th><th>Field</th></tr></thead><tbody>
+<tr><td><code>1</code></td><td>Compression method: <code>0</code> Store, <code>1</code> ALZ-bzip2, <code>2</code> raw Deflate (<code>3</code> observed decoded as Deflate by ALZip)</td></tr>
+<tr><td><code>1</code></td><td>Reserved (<code>0</code> in observed archives)</td></tr>
+<tr><td><code>4</code></td><td>Uncompressed CRC-32 (ISO 3309 / zlib)</td></tr>
+<tr><td><code>w</code></td><td><code>packed_size</code> <code>c</code></td></tr>
+<tr><td><code>w</code></td><td><code>unpacked_size</code> <code>u</code></td></tr>
+</tbody></table>
+<p>Entries with <code>w = 0</code> (folders and 0-byte files) have no method, CRC-32, sizes, or encryption header. Next follow:</p>
+<ul><li><code>name_len</code> bytes: path in the creator&#x27;s ANSI/OEM code page (commonly CP949; no UTF-8 flag exists in ALZ), <code>/</code> or <code>\</code>.</li><li><code>12</code> bytes (only when encrypted): ZipCrypto encryption header.</li><li><code>c</code> bytes: payload (<code>c</code> does <strong>not</strong> include the 12-byte encryption header).</li></ul>
+<hr>
+<h3 id="doc-format-md-h5">4. Central end &amp; split volumes</h3>
+<ul><li><code>&quot;CLZ&quot;\x01</code> is followed by 8 bytes (ALZip 4.9–12.37; an older fixture tool wrote 12 bytes) and holds no directory list; file enumeration comes strictly from walking <code>&quot;BLZ&quot;\x01</code> records.</li><li><code>&quot;CLZ&quot;\x02</code> marks end of archive with no trailing payload.</li><li><strong>Split volumes</strong>: <code>.alz</code> (volume 0), <code>.a00</code> (volume 1), ..., <code>.a99</code> (volume 100), <code>.b00</code> (volume 101), etc.</li><li>Every volume after <code>.alz</code> begins with an 8-byte volume header (<code>&quot;ALZ&quot;\x01</code>, <code>0A 00</code>, u16 volume number).</li><li>Every volume before the last ends with a 16-byte tail (<code>&quot;CLZ&quot;\x01</code>, 8 bytes, <code>&quot;CLZ&quot;\x03</code>).</li><li>Stripping intermediate volume tails and continuation volume headers yields one continuous byte stream. Records and compressed payloads split arbitrarily across volume boundaries.</li></ul>
+<hr>
+<h3 id="doc-format-md-h6">5. ALZ-bzip2 (<code>method == 1</code>, <code>&quot;DLZ&quot;\x01</code> framing)</h3>
+<p>ALZ method 1 uses standard bzip2 block entropy coding (<code>src/alz/bzip2/</code>) with a compact bitstream framing that saves 178 bits per single-block stream relative to standard <code>BZh</code>:</p>
+<ul><li>No <code>BZh1</code>..<code>BZh9</code> 4-byte prefix; block size is always <code>9</code> (<code>900,000</code> bytes).</li><li>Block header magic in the MSB-first bitstream is <strong>32 bits</strong>: <code>0x444C5A01</code> (<code>&quot;DLZ&quot;\x01</code>) instead of 48-bit <code>0x314159265359</code>.</li><li>End-of-stream magic is <strong>32 bits</strong>: <code>0x444C5A02</code> (<code>&quot;DLZ&quot;\x02</code>) instead of 48-bit <code>0x177245385090</code>.</li><li>Per-block CRC-32, <code>blockRandomised</code> 1-bit flag, and combined stream CRC-32 are omitted from the bitstream. Integrity is verified solely by the local file header&#x27;s CRC-32.</li></ul>
+<hr>
+<h3 id="doc-format-md-h7">6. Encryption</h3>
+<p>Standard PKWARE <strong>ZipCrypto</strong>: 3x32-bit key state initialized from password bytes (ALZip writes Hangul passwords as CP949; a UTF-8 reader tries CP949 and UTF-8), decrypting the 12-byte header and then <code>c</code> data bytes. Check byte (<code>header[11]</code>) is <code>(crc32 &gt;&gt; 24) &amp; 0xFF</code>, whatever descriptor bit <code>0x08</code> says.</p></div>
+</details><details class="prov-doc" id="doc-derivation-md">
+  <summary>docs/provenance/alz/derivation.md</summary>
+  <div class="prov-body"><h2 id="doc-derivation-md-h1">ALZ — derivation &amp; independent verification</h2>
+<p>This page records how the <code>fultaarc-cleanroom-alzegg</code> room derived the ALZ format, including the <code>DLZ\x01</code> bzip2 framing, from ALZip outputs, and how the result was checked. Which of FultaArc&#x27;s code comes from that room is in <a href="#doc-provenance-md"><code>provenance.md</code></a> §1: not all of it does.</p>
+<hr>
+<h3 id="doc-derivation-md-h2">1. Black-box clean room (<code>fultaarc-cleanroom-alzegg</code>)</h3>
+<p>Earlier work in a sister repository had documented ALZ by reading <code>unalz 0.65</code> (zlib-licensed). To eliminate any reliance on third-party ALZ parser code before publishing FultaArc under MIT, a dedicated clean-room session (<code>fultaarc-cleanroom-alzegg</code>, commit <code>1f844a6</code>) was started with a strict brief: <strong>read no <code>unalz</code> code and no prior ALZ specification; observe only archives produced by ALZip 4.9 through 12.37</strong>.</p>
+<p>Key black-box derivations:</p>
+<ol><li><strong>Container records</strong>: grouping repeated 4-byte signatures (<code>ALZ\x01</code>, <code>BLZ\x01</code>, <code>CLZ\x01</code>, <code>CLZ\x02</code>, <code>CLZ\x03</code>) across minimal archives differing in file count, names, sizes, and split limits.</li><li><strong>Variable size-width descriptor</strong>: varying file sizes around 255 B and 65,535 B isolated the upper nibble <code>descriptor &gt;&gt; 4</code> (<code>w = 0, 1, 2, 4, 8</code>) and confirmed <code>w = 0</code> omits method, CRC, and sizes for directories and empty files.</li><li><strong>Method 3 alias</strong>: ALZip 8.6/8.12/12.37 accept method <code>3</code> as raw Deflate (step <code>S0023</code>); FultaArc matches this on read.</li><li><strong>CP949 password bytes</strong>: Korean password tests (<code>a1237_hangulpw.alz</code>) established that ALZip derives ZipCrypto keys from CP949 bytes rather than UTF-8.</li><li><strong>Split volume splicing</strong>: comparing volume boundaries across multi-part <code>.alz</code>/<code>.a00</code>/<code>.a01</code> sets isolated the exact 8-byte continuation header and 16-byte end-of-volume tail (<code>CLZ\x03</code>) that must be stripped to reassemble records.</li><li><strong>ALZ-bzip2 (<code>DLZ\x01</code>) 178-bit framing reduction</strong>: compressing identical inputs with ALZip 4.9 (<code>method 1</code>) and stock <code>bzip2 1.0.x</code> showed ALZ&#x27;s output begins with <code>&quot;DLZ&quot;\x01</code> and is 22 bytes (178 bits padded to byte boundary) shorter. Stripping <code>BZh9</code> (32 bits), narrowing the block and end magics from 48 to 32 bits (<code>-32</code> bits), and omitting the two 32-bit CRCs and 1-bit <code>randomised</code> flag (<code>-65</code> bits, total <code>-178</code> bits after header/block/trailer accounting) yields a bitstream <strong>byte-for-byte identical</strong> to ALZip 4.9&#x27;s payload.</li></ol>
+<hr>
+<h3 id="doc-derivation-md-h3">2. Replacement &amp; verification against <code>unalz 0.65</code> (2026-10-09)</h3>
+<p>On integrating <code>fultaarc-cleanroom-alzegg</code> (<code>src/alz/alz.c</code>) into FultaArc, three independent checks were executed across 92 ALZ fixtures and 253 shared ALZip fixtures:</p>
+<table><thead><tr><th>Check</th><th>Result</th><th>Finding</th></tr></thead><tbody>
+<tr><td>Clean-room C reader vs ALZip ground truth</td><td><strong>220 archives, 26 descriptions, 0 differ</strong></td><td>Every file decodes byte-for-byte with matching CRC-32</td></tr>
+<tr><td>FultaArc test manifests (<code>alz.txt</code> + <code>alzegg.txt</code>)</td><td><strong>20 + 218 archives PASS</strong></td><td>All ALZip 4.9–12.37 fixtures decode under ASan + UBSan</td></tr>
+<tr><td>Old (<code>unalz</code>-spec) vs New (black-box) parser diff (92 <code>.alz</code>)</td><td><strong>205 file rows byte-identical; +6 empty-dir rows</strong></td><td>Black-box parser fixed empty directory entries dropped by the earlier reader</td></tr>
+<tr><td><strong>FultaArc vs <code>unalz 0.65</code> oracle</strong></td><td><strong>72 Store/Deflate match; ALZ-bzip2 diverges</strong></td><td><code>unalz 0.65</code> fails or outputs garbage (<code>0</code> bytes / truncated) on every ALZ method-1 (<code>DLZ\x01</code>) fixture; FultaArc decodes all of them matching ALZip ground truth</td></tr>
+</tbody></table>
+<p>On 2026-11-29 the room&#x27;s ALZ-bzip2 decoder replaced the changed bzip2. Over 52,013 whole and damaged ALZ files the two gave the same result except in 41: there only the end mark was damaged, the old one accepted the file and the new one reports it.</p></div>
+</details><details class="prov-doc" id="doc-provenance-md">
+  <summary>docs/provenance/alz/provenance.md</summary>
+  <div class="prov-body"><h2 id="doc-provenance-md-h1">ALZ — provenance</h2>
+<p>This page records where FultaArc&#x27;s ALZ decoder came from, which part of it goes back to a specification written from <code>unalz</code>, and how to check its evidence record.</p>
+<p>This is an engineering record, not legal advice. Where a step depended on a licence judgement, the record identifies who made it; it does not state a legal conclusion.</p>
+<hr>
+<h3 id="doc-provenance-md-h2">1. Statement</h3>
+<p>FultaArc&#x27;s ALZ reader (<code>src/alz/</code>) is <strong>MIT-licensed C23 code</strong> from the black-box clean room <code>fultaarc-cleanroom-alzegg</code> (commit <code>1f844a6</code>), which worked out the format from ALZip 4.9-12.37 outputs alone and read no <code>unalz</code> code:</p>
+<ul><li><strong><code>alz.c</code></strong> was written on 2026-11-29 in a session of its own from the room&#x27;s specification (<code>alz.md</code>) and reader (<code>ae_alz.c</code>), FultaArc&#x27;s internal interfaces and its tests. The session could read only its folder (its file access was restricted to it); it had neither the earlier reader, nor <code>unalz</code> or another ALZ reader, nor the web. The brief, the hashes of what it was given and its notes are kept in FultaArc&#x27;s private record. Three lines of the new file also occur in the old one, all generic (<code>typedef struct alz_state {</code>, its end, <code>uint32_t crc = 0;</code>).</li><li><strong><code>bzip2/ae_bzip2.c</code></strong> is the room&#x27;s file, byte-identical.</li><li>A language model wrote both; what it learned in training cannot be inspected. The session was told to cite the room&#x27;s record for every rule and to refuse what is not there. It left three test archives failing rather than fit the code to them: they had been made from the first version&#x27;s specification, and two rules in them turned out not to be ALZip&#x27;s (§6).</li></ul>
+<p><strong>The first version, up to v0.1.4.</strong> It was ported from the <code>alz-decoder</code> project, which had written it from a specification made by reading <code>unalz 0.65</code> (zlib license). On 2026-10-09 its record loop (33 lines) was replaced from the room; 500 of its 614 lines stayed (by <code>git blame</code>), and so did its changed copy of bzip2. The pages and the README up to v0.1.4 said that the whole reader had been replaced and that nothing went back to <code>unalz</code>. That was wrong.</p>
+<hr>
+<h3 id="doc-provenance-md-h3">2. What FultaArc contains</h3>
+<table><thead><tr><th>Path</th><th>Role</th><th>Origin</th><th>License</th></tr></thead><tbody>
+<tr><td><code>src/alz/alz.c</code></td><td>ALZ reader: container, volumes, self-extracting files, ZipCrypto, passwords</td><td>written from <code>fultaarc-cleanroom-alzegg</code>&#x27;s record (§1)</td><td>MIT</td></tr>
+<tr><td><code>src/alz/bzip2/ae_bzip2.c</code></td><td>ALZ-bzip2 decoder (<code>DLZ\x01</code>/<code>DLZ\x02</code>), SHA-256 <code>b4649678639d16aa8f0cf54a27074a8edd41068fde618851966f334553e72c1b</code></td><td><code>fultaarc-cleanroom-alzegg</code> <code>c/src/ae_bzip2.c</code> at <code>1f844a6</code>, byte-identical (<code>tests/tools/alz-bzip2-pin.sh</code>)</td><td>MIT</td></tr>
+<tr><td><code>src/alz/bzip2/ae.h</code>, <code>src/alz/alz_bzip2.c</code>, <code>src/alz/alz_bzip2.h</code></td><td>its adapter to FultaArc</td><td>FultaArc contributors</td><td>MIT</td></tr>
+</tbody></table>
+<hr>
+<h3 id="doc-provenance-md-h4">3. Sources used vs. sources kept out</h3>
+<table><thead><tr><th>Category</th><th>Details</th><th>Status</th></tr></thead><tbody>
+<tr><td><strong>Black-box instruments</strong></td><td>ALZip 4.9, 5.03, 6.7, 8.12, 8.6, 12.37 run only to produce archives of chosen inputs</td><td>Permitted black-box observation; executables not inspected or redistributed</td></tr>
+<tr><td><strong>Bzip2 upstream</strong></td><td><code>bzip2 1.0.8</code> (<code>vendor/bzip2/</code>)</td><td>Permissive bzip2 license</td></tr>
+<tr><td><strong>Code pages</strong></td><td>Microsoft CP949 Unicode mapping table</td><td>Unicode License v3 (<code>THIRD_PARTY_NOTICES.md</code>)</td></tr>
+<tr><td><strong>Excluded code</strong></td><td><code>unalz</code>, ESTsoft internal/proprietary code, disassembly/strings/<code>objdump</code> of ALZip</td><td>Excluded from <code>fultaarc-cleanroom-alzegg</code> and from the session that wrote <code>alz.c</code>; <code>unalz</code> had been read for the first version&#x27;s specification</td></tr>
+</tbody></table>
+<hr>
+<h3 id="doc-provenance-md-h5">4. Verifiable evidence anchors (private archive)</h3>
+<pre><code class="lang-text">f432402877a9ecbbe99291c70573735bdaa051c4a38e950e37da4d328d9fe952  alzegg.bundle
+b948012c31b03a5a5d63ba36e8432d2e06efb3eabca796ede99ba8afd9b81869  alzegg-cleanroom-1f844a6b0c54.tar.gz
+41288daabe24458cddb43b50a1947d2edd18fc7bedc8e775e7db9d979841b970  alz-decoder.bundle  (the first version)</code></pre>
+<hr>
+<h3 id="doc-provenance-md-h6">6. What the rewrite changed</h3>
+<ul><li><strong>Bit 0x08 of the descriptor</strong> marks a file with a description (ALZip 4.9 to 6.7). The first version took the password&#x27;s check byte from the time when it was set, so it refused the right password of such a file. It is now always the CRC-32&#x27;s highest byte.</li><li><strong>A volume&#x27;s end</strong> is 16 bytes, as ALZip writes it. FultaArc&#x27;s synthetic test archives had a 20-byte one, or none; they were made again.</li><li>Self-extracting files are read. A password is accepted only once the entry&#x27;s CRC-32 agrees (entries up to 256 MiB).</li><li>Damaged and cut entries give the bytes that decode before the error, as other formats do, and everything decoded counts against <code>max_memory</code>.</li></ul></div>
+</details>
+    </section>
+
+    <section class="sec" id="sec-c99">
+      <h2>7. 검증된 ISO C99 참조 디코더 (MIT OR BSD-2-Clause)</h2>
+      <h3>엄격한 ISO C99 + 새니타이저 로컬 검증 명령</h3>
+      <pre><code>cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -O1 -I. alz_c99.c your_driver.c -o verify_alz</code></pre>
+      <pre><code>#include &quot;alz_c99.h&quot;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int inspect_alz(const uint8_t *buf, size_t len) {
+    alz_c99_archive_t arc;
+    if (alz_c99_open_mem(&amp;arc, buf, len) != ALZ_C99_OK) return -1;
+    for (size_t i = 0; i &lt; arc.count; i++) {
+        uint8_t *out = NULL; size_t out_len = 0;
+        if (alz_c99_extract(&amp;arc, i, &amp;out, &amp;out_len) == ALZ_C99_OK) {
+            printf(&quot;%.*s -&gt; %zu B\n&quot;, (int)arc.entries[i].name_len, arc.entries[i].name, out_len);
+            free(out);
+        }
+    }
+    alz_c99_close(&amp;arc);
+    return 0;
+}</code></pre>
+
+      <div class="code-box">
+        <div class="code-bar">
+          <strong>alz_c99.h</strong>
+          <span class="mono-cell">SHA-256: f505796dc74243dbf90ecf14afbc63cf287b5a6449b2de4121039e6780909a79</span>
+          <span>
+            <button type="button" class="btn" onclick="faCopyEl('code-h', this, '복사됨')">복사</button>
+            <button type="button" class="btn btn-accent" onclick="faDownloadEl('code-h', 'alz_c99.h')">.h 내려받기</button>
+          </span>
+        </div>
+        <pre><code id="code-h">/* alz_c99.h - Standalone MIT C99 reference reader &amp; decompressor for ALZ archives.
+ * Supports Store (0), ALZ DLZ\x01 BZip2 (1), and Deflate (2/3) with CRC-32 verification.
+ * Derived cleanly from FultaArc&#x27;s fultaarc-cleanroom-alzegg record and src/alz/.
+ * SPDX-License-Identifier: MIT OR BSD-2-Clause
+ * Dual-licensed under MIT OR BSD-2-Clause.
+ */
+#ifndef FULTA_ALZ_C99_H
+#define FULTA_ALZ_C99_H
+
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdint.h&gt;
+
+#ifdef __cplusplus
+extern &quot;C&quot; {
+#endif
+
+typedef enum alz_c99_err {
+    ALZ_C99_OK = 0,
+    ALZ_C99_ERR_PARAM = -1,
+    ALZ_C99_ERR_NOT_ARCHIVE = -2,
+    ALZ_C99_ERR_TRUNCATED = -3,
+    ALZ_C99_ERR_CORRUPT = -4,
+    ALZ_C99_ERR_CHECKSUM = -5,
+    ALZ_C99_ERR_ENCRYPTED = -6,
+    ALZ_C99_ERR_UNSUPPORTED = -7,
+    ALZ_C99_ERR_LIMIT = -8,
+    ALZ_C99_ERR_NOMEM = -9
+} alz_c99_err_t;
+
+typedef struct alz_c99_entry {
+    const uint8_t *name;
+    size_t         name_len;
+    uint16_t       method;      /* 0: Store, 1: BZip2-ALZ (DLZ\x01), 2/3: Deflate */
+    uint8_t        attr;
+    uint32_t       dos_dt;
+    uint32_t       crc32;
+    uint64_t       packed_size;
+    uint64_t       size;
+    bool           has_data;
+    bool           encrypted;
+    size_t         data_off;
+} alz_c99_entry_t;
+
+typedef struct alz_c99_archive {
+    const uint8_t   *stream;
+    size_t           stream_len;
+    alz_c99_entry_t *entries;
+    size_t           count, cap;
+    size_t           max_unpacked;  /* 0 = 64 MiB default */
+} alz_c99_archive_t;
+
+alz_c99_err_t alz_c99_open_mem(alz_c99_archive_t *a, const uint8_t *buf, size_t len);
+alz_c99_err_t alz_c99_extract(const alz_c99_archive_t *a, size_t index,
+                              uint8_t **out_data, size_t *out_len);
+void alz_c99_close(alz_c99_archive_t *a);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FULTA_ALZ_C99_H */
+</code></pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-bar">
+          <strong>alz_c99.c</strong>
+          <span class="mono-cell">SHA-256: 837a2facc0d1274ea19cd350a8d07575cad8d59f6dc7bc8814bb517e7d126dca</span>
+          <span>
+            <button type="button" class="btn" onclick="faCopyEl('code-c', this, '복사됨')">복사</button>
+            <button type="button" class="btn btn-accent" onclick="faDownloadEl('code-c', 'alz_c99.c')">.c 내려받기</button>
+          </span>
+        </div>
+        <pre><code id="code-c">/* alz_c99.c - Standalone MIT C99 ALZ archive reader + Store / DLZ\x01 BZip2 / Deflate decoder.
+ * Ported mechanically from FultaArc&#x27;s src/alz/alz.c, src/alz/bzip2/ae_bzip2.c, and src/codec/inflate.c.
+ * SPDX-License-Identifier: MIT OR BSD-2-Clause
+ * Dual-licensed under MIT OR BSD-2-Clause.
+ */
+#include &quot;alz_c99.h&quot;
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define SIG_VOLUME  0x015A4C41u
+#define SIG_FILE    0x015A4C42u
+#define SIG_COMMENT 0x015A4C45u
+#define SIG_END     0x015A4C43u
+#define SIG_LAST    0x025A4C43u
+#define SIG_MORE    0x035A4C43u
+#define ALZ_DEFAULT_MAX (64u &lt;&lt; 20)
+
+static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | ((uint16_t)p[1] &lt;&lt; 8)); }
+static uint32_t rd32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] &lt;&lt; 8) | ((uint32_t)p[2] &lt;&lt; 16) | ((uint32_t)p[3] &lt;&lt; 24);
+}
+static uint32_t be32(const uint8_t *p) {
+    return ((uint32_t)p[0] &lt;&lt; 24) | ((uint32_t)p[1] &lt;&lt; 16) | ((uint32_t)p[2] &lt;&lt; 8) | (uint32_t)p[3];
+}
+
+static uint32_t crc32_ieee(const uint8_t *p, size_t n) {
+    uint32_t crc = 0xFFFFFFFFu;
+    for (size_t i = 0; i &lt; n; i++) {
+        crc ^= p[i];
+        for (int k = 0; k &lt; 8; k++)
+            crc = (crc &amp; 1u) ? (0xEDB88320u ^ (crc &gt;&gt; 1)) : (crc &gt;&gt; 1);
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+/* ---- Minimal safe RFC 1951 Inflate (memory-to-memory) ------------------------------------------ */
+
+#define INF_FAST 11
+
+typedef struct inf_huff {
+    uint16_t fast[1 &lt;&lt; INF_FAST];
+    uint16_t count[16];
+    uint16_t symbol[320];
+} inf_huff_t;
+
+typedef struct inf_state {
+    const uint8_t *in;
+    size_t in_len, in_pos;
+    uint64_t bitbuf;
+    int bitcnt;
+    uint8_t window[32768];
+    uint64_t wtotal;
+    inf_huff_t lit, dist;
+} inf_state_t;
+
+static alz_c99_err_t inf_need(inf_state_t *z, int n) {
+    while (z-&gt;bitcnt &lt; n) {
+        if (z-&gt;in_pos &gt;= z-&gt;in_len) return ALZ_C99_ERR_TRUNCATED;
+        z-&gt;bitbuf |= (uint64_t)z-&gt;in[z-&gt;in_pos++] &lt;&lt; z-&gt;bitcnt;
+        z-&gt;bitcnt += 8;
+    }
+    return ALZ_C99_OK;
+}
+
+static alz_c99_err_t inf_bits(inf_state_t *z, int n, uint32_t *v) {
+    if (n == 0) { *v = 0; return ALZ_C99_OK; }
+    alz_c99_err_t e = inf_need(z, n);
+    if (e != ALZ_C99_OK) return e;
+    *v = (uint32_t)(z-&gt;bitbuf &amp; ((1u &lt;&lt; n) - 1u));
+    z-&gt;bitbuf &gt;&gt;= n;
+    z-&gt;bitcnt -= n;
+    return ALZ_C99_OK;
+}
+
+static alz_c99_err_t inf_build(inf_huff_t *h, const uint8_t *len, int n) {
+    memset(h-&gt;count, 0, sizeof h-&gt;count);
+    for (int i = 0; i &lt; n; i++) h-&gt;count[len[i]]++;
+    h-&gt;count[0] = 0;
+    int left = 1;
+    for (int l = 1; l &lt; 16; l++) {
+        left &lt;&lt;= 1;
+        left -= h-&gt;count[l];
+        if (left &lt; 0) return ALZ_C99_ERR_CORRUPT;
+    }
+    int used = 0;
+    for (int i = 0; i &lt; n; i++) used += (len[i] != 0);
+    if (left &gt; 0 &amp;&amp; !(used == 0 || (used == 1 &amp;&amp; h-&gt;count[1] == 1))) return ALZ_C99_ERR_CORRUPT;
+    uint16_t offs[16];
+    offs[1] = 0;
+    for (int l = 1; l &lt; 15; l++) offs[l + 1] = (uint16_t)(offs[l] + h-&gt;count[l]);
+    for (int i = 0; i &lt; n; i++)
+        if (len[i]) h-&gt;symbol[offs[len[i]]++] = (uint16_t)i;
+    uint32_t r = 0;
+    int k = 0;
+    h-&gt;fast[0] = 0;
+    for (int l = 1; l &lt;= INF_FAST; l++) {
+        memcpy(h-&gt;fast + (1u &lt;&lt; (l - 1)), h-&gt;fast, sizeof h-&gt;fast[0] &lt;&lt; (l - 1));
+        for (int c = 0; c &lt; h-&gt;count[l]; c++, k++) {
+            h-&gt;fast[r] = (uint16_t)((l &lt;&lt; 9) | h-&gt;symbol[k]);
+            uint32_t bit = 1u &lt;&lt; (l - 1);
+            while (r &amp; bit) { r ^= bit; bit &gt;&gt;= 1; }
+            r |= bit;
+        }
+    }
+    return ALZ_C99_OK;
+}
+
+static alz_c99_err_t inf_decode(inf_state_t *z, const inf_huff_t *h, int *sym) {
+    (void)inf_need(z, INF_FAST);
+    if (z-&gt;bitcnt &gt; 0) {
+        uint16_t f = h-&gt;fast[z-&gt;bitbuf &amp; ((1u &lt;&lt; INF_FAST) - 1u)];
+        int l = f &gt;&gt; 9;
+        if (l &amp;&amp; l &lt;= z-&gt;bitcnt) {
+            z-&gt;bitbuf &gt;&gt;= l;
+            z-&gt;bitcnt -= l;
+            *sym = f &amp; 511;
+            return ALZ_C99_OK;
+        }
+    }
+    int code = 0, first = 0, idx = 0;
+    for (int l = 1; l &lt; 16; l++) {
+        uint32_t b;
+        alz_c99_err_t e = inf_bits(z, 1, &amp;b);
+        if (e != ALZ_C99_OK) return e;
+        code |= (int)b;
+        int cnt = h-&gt;count[l];
+        if (code - cnt &lt; first) { *sym = h-&gt;symbol[idx + (code - first)]; return ALZ_C99_OK; }
+        idx += cnt; first += cnt; first &lt;&lt;= 1; code &lt;&lt;= 1;
+    }
+    return ALZ_C99_ERR_CORRUPT;
+}
+
+static alz_c99_err_t inflate_mem(const uint8_t *in, size_t in_len, uint8_t *out, size_t out_len) {
+    static const uint16_t LBASE[29] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
+    static const uint8_t LEXTRA[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
+    static const uint32_t DBASE[30] = {1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
+    static const uint8_t DEXTRA[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
+    static const uint8_t ORDER[19]  = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
+
+    inf_state_t *z = (inf_state_t *)calloc(1, sizeof *z);
+    if (!z) return ALZ_C99_ERR_NOMEM;
+    z-&gt;in = in; z-&gt;in_len = in_len;
+
+    alz_c99_err_t err = ALZ_C99_OK;
+    size_t pos = 0;
+    uint32_t final = 0;
+    while (!final) {
+        uint32_t type = 0;
+        if ((err = inf_bits(z, 1, &amp;final)) != ALZ_C99_OK || (err = inf_bits(z, 2, &amp;type)) != ALZ_C99_OK) break;
+        if (type == 0) {
+            z-&gt;bitbuf &gt;&gt;= (z-&gt;bitcnt &amp; 7);
+            z-&gt;bitcnt -= (z-&gt;bitcnt &amp; 7);
+            uint32_t len, nlen;
+            if ((err = inf_bits(z, 16, &amp;len)) != ALZ_C99_OK || (err = inf_bits(z, 16, &amp;nlen)) != ALZ_C99_OK) break;
+            if (len != (~nlen &amp; 0xFFFFu)) { err = ALZ_C99_ERR_CORRUPT; break; }
+            for (uint32_t i = 0; i &lt; len; i++) {
+                uint32_t b;
+                if ((err = inf_bits(z, 8, &amp;b)) != ALZ_C99_OK) break;
+                if (pos &gt;= out_len) { err = ALZ_C99_ERR_CORRUPT; break; }
+                z-&gt;window[z-&gt;wtotal++ &amp; 32767u] = out[pos++] = (uint8_t)b;
+            }
+            if (err != ALZ_C99_OK) break;
+            continue;
+        }
+        if (type == 3) { err = ALZ_C99_ERR_CORRUPT; break; }
+        uint8_t lens[320];
+        if (type == 1) {
+            int i = 0;
+            for (; i &lt; 144; i++) lens[i] = 8;
+            for (; i &lt; 256; i++) lens[i] = 9;
+            for (; i &lt; 280; i++) lens[i] = 7;
+            for (; i &lt; 288; i++) lens[i] = 8;
+            if ((err = inf_build(&amp;z-&gt;lit, lens, 288)) != ALZ_C99_OK) break;
+            for (i = 0; i &lt; 32; i++) lens[i] = 5;
+            if ((err = inf_build(&amp;z-&gt;dist, lens, 32)) != ALZ_C99_OK) break;
+        } else {
+            uint32_t hlit, hdist, hclen, v;
+            if ((err = inf_bits(z, 5, &amp;hlit)) != ALZ_C99_OK ||
+                (err = inf_bits(z, 5, &amp;hdist)) != ALZ_C99_OK ||
+                (err = inf_bits(z, 4, &amp;hclen)) != ALZ_C99_OK) break;
+            hlit += 257u; hdist += 1u; hclen += 4u;
+            if (hlit &gt; 286u || hdist &gt; 30u) { err = ALZ_C99_ERR_CORRUPT; break; }
+            uint8_t cl[19] = {0};
+            for (uint32_t i = 0; i &lt; hclen; i++) {
+                if ((err = inf_bits(z, 3, &amp;v)) != ALZ_C99_OK) break;
+                cl[ORDER[i]] = (uint8_t)v;
+            }
+            if (err != ALZ_C99_OK) break;
+            inf_huff_t clh;
+            if ((err = inf_build(&amp;clh, cl, 19)) != ALZ_C99_OK) break;
+            uint32_t n = 0, total = hlit + hdist;
+            while (n &lt; total) {
+                int sym;
+                if ((err = inf_decode(z, &amp;clh, &amp;sym)) != ALZ_C99_OK) break;
+                if (sym &lt; 16) { lens[n++] = (uint8_t)sym; continue; }
+                uint32_t rep;
+                uint8_t val = 0;
+                if (sym == 16) {
+                    if (n == 0) { err = ALZ_C99_ERR_CORRUPT; break; }
+                    val = lens[n - 1];
+                    if ((err = inf_bits(z, 2, &amp;rep)) != ALZ_C99_OK) break;
+                    rep += 3u;
+                } else if (sym == 17) {
+                    if ((err = inf_bits(z, 3, &amp;rep)) != ALZ_C99_OK) break;
+                    rep += 3u;
+                } else {
+                    if ((err = inf_bits(z, 7, &amp;rep)) != ALZ_C99_OK) break;
+                    rep += 11u;
+                }
+                if (n + rep &gt; total) { err = ALZ_C99_ERR_CORRUPT; break; }
+                while (rep--) lens[n++] = val;
+            }
+            if (err != ALZ_C99_OK) break;
+            if (lens[256] == 0) { err = ALZ_C99_ERR_CORRUPT; break; }
+            if ((err = inf_build(&amp;z-&gt;lit, lens, (int)hlit)) != ALZ_C99_OK ||
+                (err = inf_build(&amp;z-&gt;dist, lens + hlit, (int)hdist)) != ALZ_C99_OK) break;
+        }
+        for (;;) {
+            int sym;
+            if ((err = inf_decode(z, &amp;z-&gt;lit, &amp;sym)) != ALZ_C99_OK) break;
+            if (sym &lt; 256) {
+                if (pos &gt;= out_len) { err = ALZ_C99_ERR_CORRUPT; break; }
+                z-&gt;window[z-&gt;wtotal++ &amp; 32767u] = out[pos++] = (uint8_t)sym;
+                continue;
+            }
+            if (sym == 256) break;
+            sym -= 257;
+            if (sym &gt;= 29) { err = ALZ_C99_ERR_CORRUPT; break; }
+            uint32_t extra, len;
+            if ((err = inf_bits(z, LEXTRA[sym], &amp;extra)) != ALZ_C99_OK) break;
+            len = LBASE[sym] + extra;
+            int dsym;
+            if ((err = inf_decode(z, &amp;z-&gt;dist, &amp;dsym)) != ALZ_C99_OK) break;
+            if (dsym &gt;= 30) { err = ALZ_C99_ERR_CORRUPT; break; }
+            if ((err = inf_bits(z, DEXTRA[dsym], &amp;extra)) != ALZ_C99_OK) break;
+            uint32_t dist = DBASE[dsym] + extra;
+            if (dist &gt; z-&gt;wtotal || dist &gt; 32768u || len &gt; out_len - pos) { err = ALZ_C99_ERR_CORRUPT; break; }
+            for (uint32_t k = 0; k &lt; len; k++) {
+                uint8_t c = z-&gt;window[(z-&gt;wtotal - dist) &amp; 32767u];
+                z-&gt;window[z-&gt;wtotal++ &amp; 32767u] = out[pos++] = c;
+            }
+        }
+        if (err != ALZ_C99_OK) break;
+    }
+    if (err == ALZ_C99_OK &amp;&amp; pos != out_len) err = ALZ_C99_ERR_TRUNCATED;
+    free(z);
+    return err;
+}
+
+/* ---- ALZ DLZ\x01 BZip2 decoder (ported from pinned ae_bzip2.c) ---------------------------------- */
+
+#define BZ_MAX_BLOCK     900000u
+#define BZ_MAX_SELECTORS 32768u
+#define BZ_MAX_ALPHA     258
+#define BZ_MAX_CODE_LEN  20
+#define BZ_FAST_BITS     10
+
+typedef struct alz_bz {
+    const uint8_t *in;
+    size_t in_len, in_pos;
+    uint8_t *out;
+    size_t out_cap, out_pos;
+    uint64_t bitbuf;
+    unsigned bitcnt;
+    alz_c99_err_t err;
+    uint32_t *tt;
+    uint64_t *t2, *t4;
+    uint8_t *selector;
+    uint8_t obuf[65536];
+    size_t olen;
+    uint16_t fast[6][1 &lt;&lt; BZ_FAST_BITS];
+    int32_t limit[6][BZ_MAX_CODE_LEN + 2], base[6][BZ_MAX_CODE_LEN + 2];
+    uint16_t perm[6][BZ_MAX_ALPHA];
+    uint8_t minlen[6], maxlen[6];
+} alz_bz_t;
+
+static uint32_t bz_bits(alz_bz_t *s, unsigned n) {
+    while (s-&gt;bitcnt &lt; n) {
+        if (s-&gt;in_pos &gt;= s-&gt;in_len) { s-&gt;err = ALZ_C99_ERR_TRUNCATED; return 0; }
+        s-&gt;bitbuf = (s-&gt;bitbuf &lt;&lt; 8) | (uint64_t)s-&gt;in[s-&gt;in_pos++];
+        s-&gt;bitcnt += 8;
+    }
+    s-&gt;bitcnt -= n;
+    return (uint32_t)(s-&gt;bitbuf &gt;&gt; s-&gt;bitcnt) &amp; ((1u &lt;&lt; n) - 1u);
+}
+
+static uint32_t bz_bit(alz_bz_t *s) { return bz_bits(s, 1u); }
+
+static alz_c99_err_t bz_flush(alz_bz_t *s) {
+    if (s-&gt;olen &gt; s-&gt;out_cap - s-&gt;out_pos) return ALZ_C99_ERR_LIMIT;
+    if (s-&gt;olen) memcpy(s-&gt;out + s-&gt;out_pos, s-&gt;obuf, s-&gt;olen);
+    s-&gt;out_pos += s-&gt;olen;
+    s-&gt;olen = 0;
+    return ALZ_C99_OK;
+}
+
+static alz_c99_err_t bz_block(alz_bz_t *s) {
+    uint32_t orig = bz_bits(s, 24u);
+    uint8_t seq[256] = {0};
+    unsigned nsym = 0;
+    uint32_t used16 = bz_bits(s, 16u);
+    for (unsigned i = 0; i &lt; 16u; i++) {
+        if ((used16 &gt;&gt; (15u - i)) &amp; 1u) {
+            uint32_t m = bz_bits(s, 16u);
+            for (unsigned j = 0; j &lt; 16u; j++)
+                if ((m &gt;&gt; (15u - j)) &amp; 1u) seq[nsym++] = (uint8_t)(i * 16u + j);
+        }
+    }
+    if (s-&gt;err != ALZ_C99_OK) return s-&gt;err;
+    if (nsym == 0) return ALZ_C99_ERR_CORRUPT;
+    unsigned alpha = nsym + 2u;
+    unsigned ngroups = bz_bits(s, 3u);
+    uint32_t nsel = bz_bits(s, 15u);
+    if (s-&gt;err != ALZ_C99_OK) return s-&gt;err;
+    if (ngroups &lt; 2u || ngroups &gt; 6u || nsel &lt; 1u || nsel &gt; BZ_MAX_SELECTORS) return ALZ_C99_ERR_CORRUPT;
+
+    uint8_t mtf[6] = {0, 1, 2, 3, 4, 5};
+    for (uint32_t i = 0; i &lt; nsel; i++) {
+        unsigned j = 0;
+        while (bz_bit(s)) { if (++j &gt;= ngroups) return ALZ_C99_ERR_CORRUPT; }
+        if (s-&gt;err != ALZ_C99_OK) return s-&gt;err;
+        uint8_t v = mtf[j];
+        for (; j &gt; 0; j--) mtf[j] = mtf[j - 1];
+        mtf[0] = v;
+        s-&gt;selector[i] = v;
+    }
+
+    for (unsigned t = 0; t &lt; ngroups; t++) {
+        uint8_t len[BZ_MAX_ALPHA];
+        int cur = (int)bz_bits(s, 5u);
+        for (unsigned i = 0; i &lt; alpha; i++) {
+            for (;;) {
+                if (cur &lt; 1 || cur &gt; BZ_MAX_CODE_LEN) return s-&gt;err != ALZ_C99_OK ? s-&gt;err : ALZ_C99_ERR_CORRUPT;
+                if (!bz_bit(s)) break;
+                cur += bz_bit(s) ? -1 : 1;
+            }
+            len[i] = (uint8_t)cur;
+        }
+        if (s-&gt;err != ALZ_C99_OK) return s-&gt;err;
+        unsigned minl = 32u, maxl = 0;
+        for (unsigned i = 0; i &lt; alpha; i++) {
+            if (len[i] &gt; maxl) maxl = len[i];
+            if (len[i] &lt; minl) minl = len[i];
+        }
+        s-&gt;minlen[t] = (uint8_t)minl;
+        s-&gt;maxlen[t] = (uint8_t)maxl;
+        unsigned pp = 0;
+        for (unsigned l = minl; l &lt;= maxl; l++)
+            for (unsigned i = 0; i &lt; alpha; i++)
+                if (len[i] == l) s-&gt;perm[t][pp++] = (uint16_t)i;
+        int32_t count[BZ_MAX_CODE_LEN + 2] = {0};
+        for (unsigned i = 0; i &lt; alpha; i++) count[len[i]]++;
+        int32_t code = 0, idx = 0;
+        for (unsigned l = 0; l &lt; BZ_MAX_CODE_LEN + 2u; l++) {
+            s-&gt;limit[t][l] = -1; s-&gt;base[t][l] = 0;
+        }
+        for (unsigned l = minl; l &lt;= maxl; l++) {
+            s-&gt;base[t][l] = idx - code;
+            code += count[l];
+            idx += count[l];
+            s-&gt;limit[t][l] = code - 1;
+            code &lt;&lt;= 1;
+        }
+        s-&gt;limit[t][maxl + 1] = INT32_MAX;
+        uint64_t kraft = 0;
+        for (unsigned l = minl; l &lt;= maxl; l++) kraft += (uint64_t)count[l] &lt;&lt; (BZ_MAX_CODE_LEN - l);
+        if (kraft &gt; (UINT64_C(1) &lt;&lt; BZ_MAX_CODE_LEN)) return ALZ_C99_ERR_CORRUPT;
+        memset(s-&gt;fast[t], 0, sizeof s-&gt;fast[t]);
+        for (unsigned l = minl, k = 0; l &lt;= maxl &amp;&amp; l &lt;= BZ_FAST_BITS; l++) {
+            for (int32_t c = 0; c &lt; count[l]; c++, k++) {
+                uint32_t codev = (uint32_t)((int32_t)k - s-&gt;base[t][l]);
+                uint32_t first = codev &lt;&lt; (BZ_FAST_BITS - l);
+                for (uint32_t j = 0; j &lt; (1u &lt;&lt; (BZ_FAST_BITS - l)); j++)
+                    s-&gt;fast[t][first + j] = (uint16_t)((l &lt;&lt; 9) | s-&gt;perm[t][k]);
+            }
+        }
+    }
+
+    uint32_t n = 0, counts[256] = {0}, run = 0, runbit = 1, group = 0;
+    unsigned eob = alpha - 1u, left = 0, t = 0;
+    for (;;) {
+        if (left == 0) {
+            if (group &gt;= nsel) return ALZ_C99_ERR_CORRUPT;
+            t = s-&gt;selector[group++];
+            left = 50u;
+        }
+        left--;
+        if (s-&gt;bitcnt &lt;= 32u &amp;&amp; s-&gt;in_len - s-&gt;in_pos &gt;= 4u) {
+            s-&gt;bitbuf = (s-&gt;bitbuf &lt;&lt; 32) | be32(s-&gt;in + s-&gt;in_pos);
+            s-&gt;in_pos += 4u;
+            s-&gt;bitcnt += 32u;
+        } else {
+            while (s-&gt;bitcnt &lt; BZ_MAX_CODE_LEN &amp;&amp; s-&gt;in_pos &lt; s-&gt;in_len) {
+                s-&gt;bitbuf = (s-&gt;bitbuf &lt;&lt; 8) | s-&gt;in[s-&gt;in_pos++];
+                s-&gt;bitcnt += 8u;
+            }
+        }
+        unsigned sym;
+        if (s-&gt;bitcnt &gt;= BZ_MAX_CODE_LEN) {
+            uint32_t peek = (uint32_t)(s-&gt;bitbuf &gt;&gt; (s-&gt;bitcnt - BZ_MAX_CODE_LEN)) &amp; ((1u &lt;&lt; BZ_MAX_CODE_LEN) - 1u);
+            unsigned e = s-&gt;fast[t][peek &gt;&gt; (BZ_MAX_CODE_LEN - BZ_FAST_BITS)];
+            if (e) {
+                s-&gt;bitcnt -= (e &gt;&gt; 9);
+                sym = e &amp; 0x1FFu;
+            } else {
+                unsigned l = s-&gt;minlen[t], maxl = s-&gt;maxlen[t];
+                int32_t code = 0;
+                for (; l &lt;= maxl; l++) {
+                    code = (int32_t)(peek &gt;&gt; (BZ_MAX_CODE_LEN - l));
+                    if (code &lt;= s-&gt;limit[t][l]) break;
+                }
+                if (l &gt; maxl) return ALZ_C99_ERR_CORRUPT;
+                int32_t pi = code + s-&gt;base[t][l];
+                if (pi &lt; 0 || (uint32_t)pi &gt;= alpha) return ALZ_C99_ERR_CORRUPT;
+                s-&gt;bitcnt -= l;
+                sym = s-&gt;perm[t][pi];
+            }
+        } else {
+            unsigned l = s-&gt;minlen[t];
+            int32_t code = (int32_t)bz_bits(s, l);
+            while (code &gt; s-&gt;limit[t][l]) {
+                l++;
+                code = (code &lt;&lt; 1) | (int32_t)bz_bit(s);
+            }
+            if (s-&gt;err != ALZ_C99_OK) return s-&gt;err;
+            if (l &gt; s-&gt;maxlen[t]) return ALZ_C99_ERR_CORRUPT;
+            int32_t pi = code + s-&gt;base[t][l];
+            if (pi &lt; 0 || (uint32_t)pi &gt;= alpha) return ALZ_C99_ERR_CORRUPT;
+            sym = s-&gt;perm[t][pi];
+        }
+        if (sym &lt;= 1u) {
+            if (runbit &gt; (1u &lt;&lt; 21)) return ALZ_C99_ERR_CORRUPT;
+            run += runbit &lt;&lt; sym;
+            runbit &lt;&lt;= 1;
+            continue;
+        }
+        if (run) {
+            if (run &gt; BZ_MAX_BLOCK - n) return ALZ_C99_ERR_CORRUPT;
+            uint8_t b = seq[0];
+            counts[b] += run;
+            while (run--) s-&gt;tt[n++] = b;
+            run = 0; runbit = 1;
+        }
+        if (sym == eob) break;
+        if (n &gt;= BZ_MAX_BLOCK) return ALZ_C99_ERR_CORRUPT;
+        unsigned k = sym - 1u;
+        uint8_t b = seq[k];
+        memmove(seq + 1, seq, k);
+        seq[0] = b;
+        counts[b]++;
+        s-&gt;tt[n++] = b;
+    }
+    if (n == 0 || orig &gt;= n) return ALZ_C99_ERR_CORRUPT;
+
+    uint32_t sum = 0;
+    for (unsigned i = 0; i &lt; 256u; i++) {
+        uint32_t c = counts[i];
+        counts[i] = sum;
+        sum += c;
+    }
+    for (uint32_t i = 0; i &lt; n; i++) {
+        uint8_t b = (uint8_t)s-&gt;tt[i];
+        s-&gt;tt[counts[b]++] |= (i &lt;&lt; 8);
+    }
+    const uint32_t *tt = s-&gt;tt;
+    uint64_t *t2 = s-&gt;t2, *t4 = s-&gt;t4;
+    for (uint32_t i = 0; i &lt; n; i++) {
+        uint32_t e1 = tt[i], e2 = tt[e1 &gt;&gt; 8];
+        t2[i] = (e1 &amp; 0xFFu) | ((uint64_t)(e2 &amp; 0xFFu) &lt;&lt; 8) | ((uint64_t)(e2 &gt;&gt; 8) &lt;&lt; 32);
+    }
+    for (uint32_t i = 0; i &lt; n; i++) {
+        uint64_t a = t2[i], b2 = t2[a &gt;&gt; 32];
+        t4[i] = (a &amp; 0xFFFFu) | ((b2 &amp; 0xFFFFu) &lt;&lt; 16) | ((b2 &gt;&gt; 32) &lt;&lt; 32);
+    }
+    uint32_t pos = tt[orig] &gt;&gt; 8;
+    unsigned same = 0;
+    int prev = -1;
+    for (uint32_t i = 0; i &lt; n;) {
+        uint64_t e = t4[pos];
+        pos = (uint32_t)(e &gt;&gt; 32);
+        unsigned take = (n - i &lt; 4u) ? (unsigned)(n - i) : 4u;
+        i += take;
+        if (s-&gt;olen + 4u * 256u + 4u &gt; sizeof s-&gt;obuf) {
+            alz_c99_err_t er = bz_flush(s);
+            if (er != ALZ_C99_OK) return er;
+        }
+        uint8_t *o = s-&gt;obuf + s-&gt;olen;
+        for (unsigned k = 0; k &lt; take; k++, e &gt;&gt;= 8) {
+            uint8_t b = (uint8_t)e;
+            if (same == 4u) {
+                memset(o, prev, b);
+                o += b; same = 0; prev = -1;
+                continue;
+            }
+            if ((int)b == prev) same++;
+            else { same = 1u; prev = b; }
+            *o++ = b;
+        }
+        s-&gt;olen = (size_t)(o - s-&gt;obuf);
+    }
+    return ALZ_C99_OK;
+}
+
+static alz_c99_err_t alz_bunzip2_mem(const uint8_t *in, size_t in_len, uint8_t *out, size_t out_len) {
+    alz_bz_t *s = (alz_bz_t *)calloc(1, sizeof *s);
+    if (!s) return ALZ_C99_ERR_NOMEM;
+    s-&gt;in = in; s-&gt;in_len = in_len;
+    s-&gt;out = out; s-&gt;out_cap = out_len;
+    s-&gt;tt = (uint32_t *)malloc((size_t)BZ_MAX_BLOCK * sizeof(uint32_t));
+    s-&gt;t2 = (uint64_t *)malloc((size_t)BZ_MAX_BLOCK * sizeof(uint64_t));
+    s-&gt;t4 = (uint64_t *)malloc((size_t)BZ_MAX_BLOCK * sizeof(uint64_t));
+    s-&gt;selector = (uint8_t *)malloc(BZ_MAX_SELECTORS);
+    alz_c99_err_t e = ALZ_C99_OK;
+    if (!s-&gt;tt || !s-&gt;t2 || !s-&gt;t4 || !s-&gt;selector) { e = ALZ_C99_ERR_NOMEM; goto done; }
+
+    for (;;) {
+        uint32_t mark = bz_bits(s, 16u) &lt;&lt; 16;
+        mark |= bz_bits(s, 16u);
+        if (s-&gt;err != ALZ_C99_OK) { e = s-&gt;err; break; }
+        if (mark == 0x444C5A02u) {
+            e = bz_flush(s);
+            break;
+        }
+        if (mark != 0x444C5A01u) { e = ALZ_C99_ERR_CORRUPT; break; }
+        if ((e = bz_block(s)) != ALZ_C99_OK) break;
+    }
+    if (e == ALZ_C99_OK &amp;&amp; s-&gt;out_pos != out_len) e = ALZ_C99_ERR_CORRUPT;
+done:
+    free(s-&gt;tt); free(s-&gt;t2); free(s-&gt;t4); free(s-&gt;selector); free(s);
+    return e;
+}
+
+/* ---- ALZ container ------------------------------------------------------------------------------ */
+
+alz_c99_err_t alz_c99_open_mem(alz_c99_archive_t *a, const uint8_t *buf, size_t len) {
+    if (!a || (!buf &amp;&amp; len)) return ALZ_C99_ERR_PARAM;
+    memset(a, 0, sizeof *a);
+    if (len &lt; 8u || rd32(buf) != SIG_VOLUME) return ALZ_C99_ERR_NOT_ARCHIVE;
+
+    size_t body = len - 8u;
+    uint32_t comment_size = 0;
+    bool cut = false;
+    if (body &gt;= 16u) {
+        const uint8_t *end = buf + len - 16u;
+        uint32_t last = rd32(end + 12);
+        if (rd32(end) == SIG_END &amp;&amp; (last == SIG_LAST || last == SIG_MORE)) {
+            if (last == SIG_MORE) return ALZ_C99_ERR_UNSUPPORTED; /* single-volume memory reader */
+            body -= 16u;
+            comment_size = rd32(end + 4);
+        } else cut = true;
+    } else cut = true;
+
+    a-&gt;stream = buf + 8u;
+    a-&gt;stream_len = body;
+
+    size_t pos = 0;
+    bool saw_comment = false;
+    while (pos &lt; body) {
+        if (body - pos &lt; 4u) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_TRUNCATED;
+        uint32_t sig = rd32(a-&gt;stream + pos);
+        if (sig == SIG_END &amp;&amp; cut) return ALZ_C99_OK;
+        if (sig == SIG_COMMENT) {
+            if (!cut &amp;&amp; body - pos != comment_size) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_CORRUPT;
+            saw_comment = true;
+            break;
+        }
+        if (sig != SIG_FILE) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_CORRUPT;
+        if (body - pos &lt; 13u) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_TRUNCATED;
+        const uint8_t *h = a-&gt;stream + pos;
+        pos += 13u;
+        uint8_t d = h[11];
+        unsigned w = d &gt;&gt; 4;
+        size_t nl = rd16(h + 4);
+        bool has_data = d &amp;&amp; !(h[6] &amp; 0x10u);
+        if (d &amp;&amp; w != 1u &amp;&amp; w != 2u &amp;&amp; w != 4u &amp;&amp; w != 8u) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_CORRUPT;
+        if (nl == 0) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_CORRUPT;
+        size_t ns = d ? 6u + 2u * w : 0u;
+        size_t ne = (d &amp; 1u) ? 12u : 0u;
+        if (body - pos &lt; ns + nl + ne) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_TRUNCATED;
+
+        if (a-&gt;count == a-&gt;cap) {
+            size_t nc = a-&gt;cap ? a-&gt;cap * 2u : 16u;
+            alz_c99_entry_t *np = (alz_c99_entry_t *)realloc(a-&gt;entries, nc * sizeof *np);
+            if (!np) { alz_c99_close(a); return ALZ_C99_ERR_NOMEM; }
+            a-&gt;entries = np;
+            a-&gt;cap = nc;
+        }
+        alz_c99_entry_t *it = &amp;a-&gt;entries[a-&gt;count++];
+        memset(it, 0, sizeof *it);
+        it-&gt;name = a-&gt;stream + pos + ns;
+        it-&gt;name_len = nl;
+        it-&gt;attr = h[6];
+        it-&gt;dos_dt = rd32(h + 7);
+        it-&gt;has_data = has_data;
+        it-&gt;encrypted = has_data &amp;&amp; ((d &amp; 1u) != 0);
+        if (has_data) {
+            it-&gt;method = rd16(a-&gt;stream + pos);
+            it-&gt;crc32  = rd32(a-&gt;stream + pos + 2);
+            for (unsigned k = 0; k &lt; w; k++) {
+                it-&gt;packed_size |= (uint64_t)a-&gt;stream[pos + 6u + k] &lt;&lt; (8u * k);
+                it-&gt;size        |= (uint64_t)a-&gt;stream[pos + 6u + w + k] &lt;&lt; (8u * k);
+            }
+        }
+        pos += ns + nl + ne;
+        it-&gt;data_off = pos;
+        uint64_t packed = 0;
+        for (unsigned k = 0; k &lt; w &amp;&amp; ns; k++) packed |= (uint64_t)a-&gt;stream[pos - ns - nl - ne + 6u + k] &lt;&lt; (8u * k);
+        if (packed &gt; body - pos) return ALZ_C99_OK;
+        pos += (size_t)packed;
+    }
+    if (!cut &amp;&amp; comment_size &amp;&amp; !saw_comment) return a-&gt;count ? ALZ_C99_OK : ALZ_C99_ERR_CORRUPT;
+    if (cut &amp;&amp; !a-&gt;count) return ALZ_C99_ERR_TRUNCATED;
+    return ALZ_C99_OK;
+}
+
+alz_c99_err_t alz_c99_extract(const alz_c99_archive_t *a, size_t index,
+                              uint8_t **out_data, size_t *out_len) {
+    if (!a || !out_data || !out_len || index &gt;= a-&gt;count) return ALZ_C99_ERR_PARAM;
+    *out_data = NULL; *out_len = 0;
+    const alz_c99_entry_t *it = &amp;a-&gt;entries[index];
+    if (!it-&gt;has_data) {
+        *out_data = (uint8_t *)calloc(1, 1);
+        return *out_data ? ALZ_C99_OK : ALZ_C99_ERR_NOMEM;
+    }
+    if (it-&gt;encrypted) return ALZ_C99_ERR_ENCRYPTED;
+    if (it-&gt;method &gt; 3u) return ALZ_C99_ERR_UNSUPPORTED;
+    size_t max_out = a-&gt;max_unpacked ? a-&gt;max_unpacked : ALZ_DEFAULT_MAX;
+    if (it-&gt;size &gt; max_out) return ALZ_C99_ERR_LIMIT;
+    if (it-&gt;packed_size &gt; a-&gt;stream_len - it-&gt;data_off) return ALZ_C99_ERR_TRUNCATED;
+
+    size_t out_sz = (size_t)it-&gt;size;
+    size_t in_sz  = (size_t)it-&gt;packed_size;
+    const uint8_t *in_ptr = a-&gt;stream + it-&gt;data_off;
+
+    uint8_t *buf = (uint8_t *)malloc(out_sz ? out_sz : 1u);
+    if (!buf) return ALZ_C99_ERR_NOMEM;
+
+    alz_c99_err_t err = ALZ_C99_OK;
+    if (it-&gt;method == 0u) {
+        if (in_sz != out_sz) err = ALZ_C99_ERR_CORRUPT;
+        else if (out_sz) memcpy(buf, in_ptr, out_sz);
+    } else if (it-&gt;method == 1u) {
+        err = alz_bunzip2_mem(in_ptr, in_sz, buf, out_sz);
+    } else {
+        err = inflate_mem(in_ptr, in_sz, buf, out_sz);
+    }
+    if (err == ALZ_C99_OK &amp;&amp; crc32_ieee(buf, out_sz) != it-&gt;crc32) {
+        err = ALZ_C99_ERR_CHECKSUM;
+    }
+    if (err != ALZ_C99_OK) { free(buf); return err; }
+    *out_data = buf;
+    *out_len = out_sz;
+    return ALZ_C99_OK;
+}
+
+void alz_c99_close(alz_c99_archive_t *a) {
+    if (!a) return;
+    free(a-&gt;entries);
+    memset(a, 0, sizeof *a);
+}
+</code></pre>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-cite">
+      <h2>8. 인용 방법 및 검증 절차</h2>
+      <div class="code-box">
+        <div class="code-bar">
+          <strong>Plain Citation</strong>
+          <button type="button" class="btn" onclick="faCopyEl('cite-plain', this, '복사됨')">복사</button>
+        </div>
+        <pre><code id="cite-plain">FultaArc Contributors (2026). &quot;ALZ 아카이브 포맷 (ALZip) — Clean-Room Provenance &amp; Reference ISO C99 Decoder (MIT OR BSD-2-Clause).&quot; FultaArc v0.2.2, https://rubidus-api.github.io/fultaarc_c_lib/ko/spec/alz.html (accessed 2026-12-11; alz_c99.c SHA-256: 837a2facc0d1274ea19cd350a8d07575cad8d59f6dc7bc8814bb517e7d126dca).</code></pre>
+      </div>
+      <div class="code-box">
+        <div class="code-bar">
+          <strong>BibTeX</strong>
+          <button type="button" class="btn" onclick="faCopyEl('cite-bib', this, '복사됨')">복사</button>
+        </div>
+        <pre><code id="cite-bib">@misc{fultaarc_alz_2026,
+  author  = {FultaArc Contributors},
+  title   = {ALZ 아카이브 포맷 (ALZip) --- Clean-Room Provenance and alz_c99.h / alz_c99.c},
+  year    = {2026},
+  license = {MIT OR BSD-2-Clause},
+  note    = {ALZ 아카이브 클린룸 명세서 및 MIT OR BSD-2-Clause ISO C99 참조 디코더. Version v0.2.2; alz_c99.c SHA-256: 837a2facc0d1274ea19cd350a8d07575cad8d59f6dc7bc8814bb517e7d126dca},
+  url     = {https://rubidus-api.github.io/fultaarc_c_lib/ko/spec/alz.html}
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-license">
+      <h2>9. 듀얼 라이선스: MIT 또는 BSD-2-Clause</h2>
+      <blockquote><p>듀얼 라이선스 적용 범위: 본 문서들에 수록된 각 압축 포맷의 해제 분석 결과, 클린룸 알고리즘 명세, 도해 및 독립 ISO C99 참조 디코더 코드에 한해서만 2조항 BSD 라이선스(BSD-2-Clause) 또는 MIT 라이선스 중 선택할 수 있는 듀얼 라이선스(MIT OR BSD-2-Clause)를 적용합니다. FultaArc 라이브러리 본체(include/, src/)는 기존과 같이 MIT 라이선스를 유지합니다.</p></blockquote>
+      <div class="code-box">
+        <div class="code-bar">
+          <strong>선택 A — BSD-2-Clause 라이선스</strong>
+          <button type="button" class="btn" onclick="faCopyEl('lic-bsd', this, '복사됨')">복사</button>
+        </div>
+        <pre><code id="lic-bsd">BSD-2-Clause License
+
+Copyright (c) 2026 FultaArc contributors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer
+   in this position and unchanged.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR(S) ``AS IS&#x27;&#x27; AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR(S) BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre>
+      </div>
+      <div class="code-box">
+        <div class="code-bar">
+          <strong>선택 B — MIT 라이선스</strong>
+          <button type="button" class="btn" onclick="faCopyEl('lic-mit', this, '복사됨')">복사</button>
+        </div>
+        <pre><code id="lic-mit">MIT License
+
+Copyright (c) 2026 FultaArc contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+Vendored third-party components under vendor/ keep their own licences; see
+THIRD_PARTY_NOTICES.md. Those licences are all permissive (public domain, BSD,
+zlib, MIT) and compatible with the MIT terms above.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</code></pre>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      FultaArc v0.2.2 &middot; Built 2026-12-11 &middot; <a href="index.html">전체 포맷 목록</a> &middot; <a href="../index.html">FultaArc 첫 화면</a>
+    </footer>
+  </main>
+</div>
+<script>
+(function () {
+  var key = 'fultaarc-spec-theme';
+  try {
+    var saved = localStorage.getItem(key);
+    if (saved === 'dark' || saved === 'light') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (e) {}
+
+  window.faToggleTheme = function () {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(key, next); } catch (e) {}
+  };
+
+  window.faCopyEl = function (elId, btn, doneText) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var txt = el.textContent;
+    var orig = btn.textContent;
+    function finish() {
+      btn.textContent = doneText || 'Copied';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(finish, function () { fallbackCopy(txt, finish); });
+    } else {
+      fallbackCopy(txt, finish);
+    }
+  };
+
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  window.faDownloadEl = function (elId, filename) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var blob = new Blob([el.textContent], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FultaArc Format Specifications, Provenance &amp; MIT / BSD-2-Clause C99 Decoders (v0.2.2)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22%239b1b30%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2215.36%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2264.00%22%20y1%3D%2234.56%22%20x2%3D%22192.00%22%20y2%3D%2234.56%22%2F%3E%3Cline%20x1%3D%22128.00%22%20y1%3D%2234.56%22%20x2%3D%22128.00%22%20y2%3D%22108.80%22%2F%3E%3Cline%20x1%3D%2237.12%22%20y1%3D%2270.40%22%20x2%3D%22218.88%22%20y2%3D%2270.40%22%2F%3E%3Cpolyline%20points%3D%2237.12%2C70.40%2037.12%2C218.88%20218.88%2C218.88%20218.88%2C70.40%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%228.91%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%22115.71%22%20y1%3D%2251.20%22%20x2%3D%22140.29%22%20y2%3D%2251.20%22%2F%3E%3Cline%20x1%3D%22115.71%22%20y1%3D%2289.60%22%20x2%3D%22140.29%22%20y2%3D%2289.60%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2264.00%22%20cy%3D%2234.56%22%20r%3D%2212.60%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%22192.00%22%20cy%3D%2234.56%22%20r%3D%2212.60%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2230.21%22%20y%3D%22210.43%22%20width%3D%22195.58%22%20height%3D%2217.66%22%20rx%3D%225.12%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%22108.80%22%20y%3D%2258.88%22%20width%3D%2238.40%22%20height%3D%2223.04%22%20rx%3D%225.12%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2260.16%22%20y%3D%22108.80%22%20width%3D%22135.68%22%20height%3D%2220.48%22%20rx%3D%225.63%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2265.28%22%20y%3D%22136.96%22%20width%3D%22125.44%22%20height%3D%2216.64%22%20rx%3D%223.58%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2265.28%22%20y%3D%22161.28%22%20width%3D%22125.44%22%20height%3D%2216.64%22%20rx%3D%223.58%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2265.28%22%20y%3D%22185.60%22%20width%3D%22125.44%22%20height%3D%2216.64%22%20rx%3D%223.58%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="alternate" hreflang="ko" href="../../ko/spec/index.html">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f7f4f5;
+  --bg-code: #f5f2f3;
+  --fg: #1d1618;
+  --muted: #5c4b50;
+  --line: #e4d8dc;
+  --accent: #9b1b30;
+  --accent-deep: #741222;
+  --accent-soft: #fdf2f4;
+  --ok: #1b6b43;
+  --ok-soft: #eef8f2;
+  --warn: #8c4a08;
+  --warn-soft: #fef6ec;
+  --shadow: 0 2px 10px rgba(38, 12, 18, 0.06);
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+html[data-theme="dark"] {
+  --bg: #141012;
+  --bg-soft: #1d1719;
+  --bg-code: #20191c;
+  --fg: #f0e8ea;
+  --muted: #b8a4aa;
+  --line: #382a2f;
+  --accent: #e05268;
+  --accent-deep: #ff7a8e;
+  --accent-soft: #2b161b;
+  --ok: #5cd094;
+  --ok-soft: #12281d;
+  --warn: #f0a854;
+  --warn-soft: #2a1d10;
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  line-height: 1.65;
+  font-size: 15.5px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, kbd { font-family: var(--mono); }
+code {
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.08em 0.36em;
+  font-size: 0.88em;
+}
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 2px solid var(--accent);
+  backdrop-filter: blur(8px);
+}
+.topbar-in {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.brand-mark svg { width: 28px; height: 28px; display: block; border-radius: 6px; }
+.brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.btn-accent:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #ffffff; }
+
+/* Shell layout */
+.shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.shell-wide {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+@media (max-width: 980px) {
+  .shell { grid-template-columns: 1fr; }
+  .toc-rail { position: static !important; max-height: none !important; }
+}
+.toc-rail {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.toc-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.toc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.toc-list a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--fg);
+}
+.toc-list a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.toc-sub { padding-left: 14px; font-size: 12px !important; color: var(--muted) !important; }
+
+/* Hero & banners */
+.hero {
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-soft) 100%);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.hero h1 { margin: 4px 0 8px; font-size: 28px; line-height: 1.22; }
+.hero p.tagline { margin: 0 0 12px; color: var(--muted); font-size: 15.5px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.pill-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.save-banner {
+  background: var(--ok-soft);
+  border: 1px solid var(--ok);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  margin-top: 12px;
+}
+
+/* Sections */
+section.sec {
+  margin-top: 30px;
+  padding-top: 8px;
+}
+section.sec > h2 {
+  font-size: 20px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 6px;
+  margin: 0 0 14px;
+  color: var(--fg);
+}
+h3 { font-size: 16.5px; margin: 18px 0 8px; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px 16px;
+  box-shadow: var(--shadow);
+}
+.card-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.card-val { font-size: 14px; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13.8px;
+  display: block;
+  overflow-x: auto;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--bg-soft);
+  font-weight: 700;
+  color: var(--fg);
+}
+tr:nth-child(even) td { background: rgba(155, 27, 48, 0.02); }
+.mono-cell { font-family: var(--mono); font-size: 12.2px; word-break: break-all; }
+
+/* Blockquotes & lists */
+blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+}
+ul.checklist { padding-left: 20px; }
+ul.checklist li { margin-bottom: 6px; }
+
+/* SVG classes (paired with spec_diagrams.py) */
+.svg-wrap {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.svg-wrap svg { width: 100%; height: auto; min-width: 640px; display: block; font-family: var(--sans); }
+.svg-title { fill: var(--fg); }
+.svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; }
+.svg-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.6; }
+.svg-box-soft { fill: var(--bg-soft); stroke: var(--line); stroke-width: 1.4; }
+.svg-head { fill: var(--fg); }
+.svg-accent { fill: var(--accent); }
+.svg-ok { fill: var(--ok); }
+.svg-text { fill: var(--fg); font-family: var(--mono); }
+.svg-muted { fill: var(--muted); }
+
+/* Interactive lab box (paired with spec_diagrams.py) */
+.lab-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.lab-head { font-weight: 700; font-size: 15px; margin-bottom: 10px; color: var(--accent); }
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+.lab-controls input, .lab-controls select, .lab-controls button {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+.lab-controls button {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lab-controls button:hover { background: var(--accent-deep); }
+.lab-canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  display: block;
+}
+html[data-theme="dark"] .lab-canvas { filter: invert(0.92) hue-rotate(180deg); }
+.lab-out {
+  margin: 10px 0 0;
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+
+/* Code headers & action bars */
+.code-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.code-box pre { margin: 0; border: 0; border-radius: 0; max-height: 520px; }
+
+/* Embedded provenance documents */
+details.prov-doc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  margin: 12px 0;
+}
+details.prov-doc > summary {
+  cursor: pointer;
+  padding: 11px 15px;
+  font-weight: 700;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  list-style: none;
+}
+details.prov-doc[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px 10px 0 0;
+}
+.prov-body { padding: 14px 18px; }
+
+/* Catalog grid */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.fmt-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.fmt-card h3 { margin: 8px 0 6px; font-size: 18px; }
+.fmt-card p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.fmt-meta { font-family: var(--mono); font-size: 12px; color: var(--fg); margin-bottom: 12px; word-break: break-all; }
+
+footer.page-foot {
+  margin-top: 38px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media print {
+  .topbar, .toc-rail, .btn, .lab-controls { display: none !important; }
+  .shell { display: block; }
+  pre, .code-box pre { max-height: none !important; white-space: pre-wrap; word-break: break-word; }
+  details.prov-doc { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#9b1b30"/><g fill="none" stroke="#ffffff" stroke-width="15.36" stroke-linecap="round" stroke-linejoin="round"><line x1="64.00" y1="34.56" x2="192.00" y2="34.56"/><line x1="128.00" y1="34.56" x2="128.00" y2="108.80"/><line x1="37.12" y1="70.40" x2="218.88" y2="70.40"/><polyline points="37.12,70.40 37.12,218.88 218.88,218.88 218.88,70.40"/></g><g fill="none" stroke="#ffffff" stroke-width="8.91" stroke-linecap="round"><line x1="115.71" y1="51.20" x2="140.29" y2="51.20"/><line x1="115.71" y1="89.60" x2="140.29" y2="89.60"/></g><circle cx="64.00" cy="34.56" r="12.60" fill="#ffffff"/><circle cx="192.00" cy="34.56" r="12.60" fill="#ffffff"/><rect x="30.21" y="210.43" width="195.58" height="17.66" rx="5.12" fill="#ffffff"/><rect x="108.80" y="58.88" width="38.40" height="23.04" rx="5.12" fill="#ffffff"/><rect x="60.16" y="108.80" width="135.68" height="20.48" rx="5.63" fill="#ffffff"/><rect x="65.28" y="136.96" width="125.44" height="16.64" rx="3.58" fill="#ffffff"/><rect x="65.28" y="161.28" width="125.44" height="16.64" rx="3.58" fill="#ffffff"/><rect x="65.28" y="185.60" width="125.44" height="16.64" rx="3.58" fill="#ffffff"/></svg></span>
+      <span>
+        <span>FultaArc</span><br>
+        <span class="brand-sub">v0.2.2 · MIT / BSD-2-Clause · Offline HTML Specs</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navigation">
+      <a class="btn" href="../index.html">FultaArc Home</a>
+      <a class="btn" href="../manual/index.html">Manual</a>
+      <a class="btn" href="index.html">All Formats</a>
+      <a class="btn btn-accent" href="../../ko/spec/index.html" hreflang="ko">한국어</a>
+      <button type="button" class="btn" onclick="faToggleTheme()">Theme</button>
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+    </nav>
+  </div>
+</header>
+<main class="shell-wide">
+  <div class="hero">
+    <div class="pills">
+      <span class="pill pill-accent">FultaArc v0.2.2</span>
+      <span class="pill pill-ok">MIT OR BSD-2-Clause · ISO C99 + ASan/UBSan Verified</span>
+      <span class="pill">8 Clean-Room Formats</span>
+    </div>
+    <h1>FultaArc Format Specifications, Provenance &amp; MIT / BSD-2-Clause C99 Decoders</h1>
+    <p class="tagline">Self-contained offline specifications: one HTML file owns everything needed to verify provenance, inspect diagrams, cite, and decode safely in ISO C99 (dual-licensed MIT OR BSD-2-Clause).</p>
+    <div class="save-banner">Offline-ready: save this single HTML file (Ctrl+S / Cmd+S) to keep the complete specification, provenance hashes, interactive diagrams, C99 header+source downloads, and MIT OR BSD-2-Clause license texts.</div>
+  </div>
+
+  <div class="catalog-grid">
+    <article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 2+</span>
+      <span class="pill">ALZ (ALZ\x01 / DLZ\x01 BZip2)</span>
+    </div>
+    <h3>ALZ Archive Format</h3>
+    <p>Chunked Little-Endian Archive with Store, ALZ-framed BZip2, and Deflate</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> ALZ\x01 | BLZ\x01 | DLZ\x01 | CLZ\x01..03</div>
+      <div><strong>C99 Reference:</strong> alz_c99.h + alz_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 837a2facc0d1274e…517e7d126dca</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="alz.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 2+</span>
+      <span class="pill">EGG (EGGA Solid &amp; Multi-Codec)</span>
+    </div>
+    <h3>EGG Archive Container Format</h3>
+    <p>Signature-tagged Subheader Stream with Store, Deflate, BZip2, LZMA1, and AZO Dispatch</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> EGGA (0x41474745) | 0x0A8590E3 (FILE) | 0x02B50C13 (BLOCK)</div>
+      <div><strong>C99 Reference:</strong> egg_c99.h + egg_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 8fc99c907d16faae…a101cfc647e6</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="egg.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 3+</span>
+      <span class="pill">AZO (EGG Method 3)</span>
+    </div>
+    <h3>AZO Compression Algorithm (EGG Method 3, Decode-Only)</h3>
+    <p>Decode-Only Chunked 32-bit MSB Range Coder with 8-byte Alpha Block Filter &amp; x86 E8/E9 Unfilter</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> 2B header (profile/version) + Chunks + 12B zero end mark</div>
+      <div><strong>C99 Reference:</strong> azo_c99.h + azo_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 57d38690ab3fc05d…a2395f4f0da6</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="azo.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 1 / 3+</span>
+      <span class="pill">LHA / LZH (Levels 0-3, 17 Methods)</span>
+    </div>
+    <h3>LHA / LZH &amp; PMarc Archive Format</h3>
+    <p>Complete Clean-Room Header Levels 0/1/2/3 + Static/Dynamic Huffman &amp; LZSS Decoder (`lhadec`)</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> -lh0- .. -lh7-, -lhx-, -lzs-, -lz4-, -lz5-, -pm0-, -pm1-, -pm2-</div>
+      <div><strong>C99 Reference:</strong> lha_c99.h + lha_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 882b6a020169212d…9d91809fae45</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="lha.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 2+</span>
+      <span class="pill">CAB Quantum (MSCF Method 2)</span>
+    </div>
+    <h3>MS-CAB Quantum Compression Algorithm</h3>
+    <p>Adaptive 16-bit Arithmetic Coding + Multi-Selector LZ Window for Microsoft Cabinet (.cab)</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> MSCF (0x4D534346) | CFFOLDER typeCompress == 0x0002 (Quantum)</div>
+      <div><strong>C99 Reference:</strong> cab_quantum_c99.h + cab_quantum_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> f393573623c5017f…361747fbc3ac</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="cab-quantum.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 2+</span>
+      <span class="pill">RAR 1.4 / 1.5 (Legacy Unpacker)</span>
+    </div>
+    <h3>RAR 1.4 / 1.5 Archive Format &amp; Unpacker</h3>
+    <p>Byte-Pinned Clean-Room Legacy RAR 1.4 (`RE~^`) &amp; 1.5 (`Rar!`) Container Reader and `unpack15` Engine</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> RE~^ (0x52 0x45 0x7E 0x5E) [RAR 1.4] | Rar!\x1A\x07\x00 [RAR 1.5]</div>
+      <div><strong>C99 Reference:</strong> rar15_c99.h + rar15_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 50d407e961b5ae78…92f20e672fd4</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="rar15.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 3+</span>
+      <span class="pill">RAR 1.5 Encryption (XOR Keystream)</span>
+    </div>
+    <h3>RAR 1.5 Stream Cipher Encryption (`enc3`)</h3>
+    <p>Independently Derived 5×16-bit State Realization of the RAR 1.5 Stream Cipher (Chosen-Plaintext + Symbolic Equivalence)</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> HEAD_FLAGS &amp; 0x0004 (XOR Keystream over compressed entry bytes)</div>
+      <div><strong>C99 Reference:</strong> rar15_enc_c99.h + rar15_enc_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 44f27a3940a573b7…ede728ad594b</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="rar15-enc.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article><article class="fmt-card">
+  <div>
+    <div class="pills">
+      <span class="pill pill-accent">Grade 1</span>
+      <span class="pill">RAR 2.0 - 7.0 (RAR4 &amp; RAR5/7)</span>
+    </div>
+    <h3>RAR 2.0 - 7.0 Archive Format &amp; Codecs</h3>
+    <p>Two-Team Specification Clean-Room Reader &amp; Decompressor for RAR 2.0, RAR 2.9/3.x (PPMd/VM), and RAR 5.0-7.0</p>
+    <div class="fmt-meta">
+      <div><strong>Magic:</strong> Rar!\x1A\x07\x00 (RAR4 2.0-4.x) | Rar!\x1A\x07\x01\x00 (RAR5 5.0-7.0)</div>
+      <div><strong>C99 Reference:</strong> rar_c99.h + rar_c99.c</div>
+      <div><strong>SHA-256 (.c):</strong> 10a159c744a43f46…a8cc2af1d251</div>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-accent" href="rar.html">Open Standalone HTML &rarr;</a>
+  </div>
+</article>
+  </div>
+
+  <section class="sec">
+    <h2>Evidence Grades (Engineering Record, Not Legal Advice)</h2>
+    <table>
+      <tbody><tr><td><strong>Grade 1</strong></td><td>Two-team specification clean room: Team A read permissive sources / vendor notes and wrote a prose spec; Team B implemented from the spec alone.</td></tr><tr><td><strong>Grade 2</strong></td><td>Black-box clean room from zero with a complete step log and oracle cross-checks.</td></tr><tr><td><strong>Grade 3</strong></td><td>Black-box clean room with disclosed starting hypotheses or public specification priors.</td></tr><tr><td><strong>Suffix +</strong></td><td>One or more black-box instruments carried non-commercial / restrictive terms that a reader should review directly.</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="sec-license">
+    <h2>9. Dual License: MIT OR BSD-2-Clause</h2>
+    <blockquote><p>Scope of Dual Licensing: ONLY the decompression format analyses, clean-room algorithm specifications, diagrams, and standalone ISO C99 reference decoders published on these pages are dual-licensed under MIT OR BSD-2-Clause (2-Clause BSD License). The broader FultaArc library (include/, src/) remains licensed under the MIT License.</p></blockquote>
+    <div class="code-box">
+      <div class="code-bar">
+        <strong>Option A — BSD-2-Clause License</strong>
+        <button type="button" class="btn" onclick="faCopyEl('lic-bsd', this, 'Copied')">Copy</button>
+      </div>
+      <pre><code id="lic-bsd">BSD-2-Clause License
+
+Copyright (c) 2026 FultaArc contributors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer
+   in this position and unchanged.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR(S) ``AS IS&#x27;&#x27; AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR(S) BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre>
+    </div>
+    <div class="code-box">
+      <div class="code-bar">
+        <strong>Option B — MIT License</strong>
+        <button type="button" class="btn" onclick="faCopyEl('lic-mit', this, 'Copied')">Copy</button>
+      </div>
+      <pre><code id="lic-mit">MIT License
+
+Copyright (c) 2026 FultaArc contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+Vendored third-party components under vendor/ keep their own licences; see
+THIRD_PARTY_NOTICES.md. Those licences are all permissive (public domain, BSD,
+zlib, MIT) and compatible with the MIT terms above.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</code></pre>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    FultaArc v0.2.2 &middot; <a href="../index.html">FultaArc Home</a> &middot; <a href="../manual/index.html">Manual</a> &middot; Offline self-contained catalog.
+  </footer>
+</main>
+<script>
+(function () {
+  var key = 'fultaarc-spec-theme';
+  try {
+    var saved = localStorage.getItem(key);
+    if (saved === 'dark' || saved === 'light') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (e) {}
+
+  window.faToggleTheme = function () {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(key, next); } catch (e) {}
+  };
+
+  window.faCopyEl = function (elId, btn, doneText) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var txt = el.textContent;
+    var orig = btn.textContent;
+    function finish() {
+      btn.textContent = doneText || 'Copied';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(finish, function () { fallbackCopy(txt, finish); });
+    } else {
+      fallbackCopy(txt, finish);
+    }
+  };
+
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  window.faDownloadEl = function (elId, filename) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var blob = new Blob([el.textContent], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
