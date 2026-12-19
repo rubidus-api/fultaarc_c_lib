@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 오류 코드 — FultaArc 매뉴얼</title><link rel="alternate" hreflang="en" href="../../en/manual/ref-errors.html"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><style>@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-italic.woff2") format("woff2");
+  font-weight:400; font-style:italic; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+</style><link rel="stylesheet" href="/kit/v1/doc.css" onerror="this.onerror=null;this.href='../../assets/kit/v1/doc.css'">
+<script>(function(){try{var L=localStorage,o='fa-read';if(o&&o!=='doc-read'&&L.getItem(o)!==null&&L.getItem('doc-read')===null){var v=JSON.parse(L.getItem(o)||'{}');delete v.width;L.setItem('doc-read',JSON.stringify(v));L.removeItem(o);}var s=JSON.parse(L.getItem('doc-read')||'{}');var r=document.documentElement;if(s.theme&&s.theme!=='auto')r.setAttribute('data-theme',s.theme);if(s.fg)r.style.setProperty('--fg',s.fg);if(s.bg)r.style.setProperty('--bg',s.bg);if(s.link)r.style.setProperty('--link',s.link);if(s.width==='fit')r.setAttribute('data-measure','fit');if(s.layout==='desktop'||s.layout==='mobile')r.setAttribute('data-layout',s.layout);if(s.layout==='desktop'){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100');}}catch(e){}})();</script></head>
+<body>
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<div class="bar"><button class="menu-btn" id="set-open" type="button" aria-expanded="false" aria-controls="here-panel" aria-label="메뉴" title="메뉴">☰</button><a class="back" href="index.html" title="뒤로">← <span class="lbl">뒤로</span></a><span class="place"><strong><a href="index.html">FultaArc 매뉴얼</a></strong><span class="cur"> › 8장</span></span><span class="bar-nav"><a class="nb prev" href="use-security.html">‹ <span class="lbl">이전</span></a><a class="nb toc" href="index.html"><span class="lbl">목차</span></a><a class="nb next" href="ref-provenance.html"><span class="lbl">다음</span> ›</a></span></div><div id="here-panel" class="here-panel" hidden></div>
+<main id="content"><div class="wrap">
+<h2>8 오류 코드</h2><p><code>fulta_arc_strerror(err)</code>는 모든 <code>fulta_arc_err_t</code>에 대해 정적 영문 문자열을 돌려준다.</p><figure class="tbl"><div class="tblwrap"><table><tr><th>코드</th><th>의미</th></tr><tr><td><code>FULTA_​ARC_​OK</code> (<code>0</code>)</td><td>성공</td></tr><tr><td><code>FULTA_​ARC_​ERR_​NOMEM</code> (<code>1</code>)</td><td>메모리 부족. 사용자 할당자가 <code>NULL</code>을 돌려준 경우 포함 (<code>PROVEN_​ERR_​NOMEM</code>)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​INVALID_​ARG</code> (<code>4</code>)</td><td>잘못된 인자 또는 재진입 콜백 (<code>PROVEN_​ERR_​INVALID_​ARG</code>)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​IO</code> (<code>5</code>)</td><td>소스 또는 싱크 I/O 오류 (<code>PROVEN_​ERR_​IO</code>)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​NOT_​ARCHIVE</code> (<code>0x1000</code>)</td><td>인식할 수 있는 아카이브나 스트림 서명이 없음</td></tr><tr><td><code>FULTA_​ARC_​ERR_​CORRUPT</code> (<code>0x1001</code>)</td><td>구조나 압축 데이터가 올바르지 않음</td></tr><tr><td><code>FULTA_​ARC_​ERR_​TRUNCATED</code> (<code>0x1002</code>)</td><td>입력이 예상보다 일찍 끝남</td></tr><tr><td><code>FULTA_​ARC_​ERR_​UNSUPPORTED</code> (<code>0x1003</code>)</td><td>지원하지 않는 방식, 필터, 기능</td></tr><tr><td><code>FULTA_​ARC_​ERR_​PASSWORD_​NEEDED</code> (<code>0x1004</code>)</td><td>암호화되어 있으나 비밀번호가 주어지지 않음</td></tr><tr><td><code>FULTA_​ARC_​ERR_​PASSWORD_​WRONG</code> (<code>0x1005</code>)</td><td>비밀번호 검증 실패</td></tr><tr><td><code>FULTA_​ARC_​ERR_​CHECKSUM</code> (<code>0x1006</code>)</td><td>CRC-32 / BLAKE2sp / MAC 불일치</td></tr><tr><td><code>FULTA_​ARC_​ERR_​VOLUME_​MISSING</code> (<code>0x1007</code>)</td><td>필요한 분할 볼륨을 구할 수 없음</td></tr><tr><td><code>FULTA_​ARC_​ERR_​LIMIT</code> (<code>0x1008</code>)</td><td><code>max_​dictionary</code>, <code>max_​memory</code> 등 설정된 한도 초과</td></tr><tr><td><code>FULTA_​ARC_​ERR_​CANCELLED</code> (<code>0x1009</code>)</td><td><code>options.​cancel</code>이나 쓰기 <code>progress</code> 콜백이 취소함</td></tr><tr><td><code>FULTA_​ARC_​ERR_​BAD_​NAME</code> (<code>0x100A</code>)</td><td>저장할 수 없거나 안전하지 않은 출력 엔트리 이름</td></tr><tr><td><code>FULTA_​ARC_​DAMAGED</code> (<code>0x100B</code>)</td><td>손상된 일부 출력을 전달함 (<code>keep_​damaged = true</code> 또는 <code>FULTA_​ARC_​DAMAGE_​RECOVER</code>, 3.8)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​EXISTS</code> (<code>0x100C</code>)</td><td>분할 세트 뒤 볼륨이 이미 디스크에 있음</td></tr><tr><td><code>FULTA_​ARC_​END</code> (<code>0x100D</code>)</td><td><code>fulta_​arc_​stream_​next</code>: 엔트리가 더 없고 스트림 검사를 통과함(오류 아님)</td></tr></table></div></figure><p>싱크나 리더 콜백은 이 코드 중 아무것이나 돌려줘 작업을 멈출 수 있고, 같은 코드가 호출자에게 돌아온다.</p>
+<div class="nav"><a href="use-security.html">← 이전</a><span class="sp"></span><a href="index.html">목차로</a><span class="sp"></span><a href="ref-provenance.html">다음 →</a></div>
+</div></main>
+<script type="application/json" id="doc-data">{"lang": "ko", "other": "../../en/manual/ref-errors.html", "ver": "v0.2.2", "toc_full": "toc.html", "pdf": "https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-ko.pdf", "repo": "https://github.com/rubidus-api/fultaarc_c_lib", "home": "https://rubidus-api.github.io/", "repos": "https://github.com/rubidus-api", "t_repo": "FultaArc 의 GitHub 저장소", "t_home": "rubidus-api.github.io - 공개된 모든 프로젝트", "t_repos": "github.com/rubidus-api - 모든 저장소", "links": [], "colors": true, "search_none": "찾은 것이 없다"}</script><script src="/kit/v1/doc.js" onerror="var s=document.createElement('script');s.src='../../assets/kit/v1/doc.js';document.body.appendChild(s)"></script></body></html>

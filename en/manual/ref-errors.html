@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 Error Codes — FultaArc Manual</title><link rel="alternate" hreflang="ko" href="../../ko/manual/ref-errors.html"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><style>@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-italic.woff2") format("woff2");
+  font-weight:400; font-style:italic; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+</style><link rel="stylesheet" href="/kit/v1/doc.css" onerror="this.onerror=null;this.href='../../assets/kit/v1/doc.css'">
+<script>(function(){try{var L=localStorage,o='fa-read';if(o&&o!=='doc-read'&&L.getItem(o)!==null&&L.getItem('doc-read')===null){var v=JSON.parse(L.getItem(o)||'{}');delete v.width;L.setItem('doc-read',JSON.stringify(v));L.removeItem(o);}var s=JSON.parse(L.getItem('doc-read')||'{}');var r=document.documentElement;if(s.theme&&s.theme!=='auto')r.setAttribute('data-theme',s.theme);if(s.fg)r.style.setProperty('--fg',s.fg);if(s.bg)r.style.setProperty('--bg',s.bg);if(s.link)r.style.setProperty('--link',s.link);if(s.width==='fit')r.setAttribute('data-measure','fit');if(s.layout==='desktop'||s.layout==='mobile')r.setAttribute('data-layout',s.layout);if(s.layout==='desktop'){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100');}}catch(e){}})();</script></head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="bar"><button class="menu-btn" id="set-open" type="button" aria-expanded="false" aria-controls="here-panel" aria-label="Menu" title="Menu">☰</button><a class="back" href="index.html" title="Back">← <span class="lbl">Back</span></a><span class="place"><strong><a href="index.html">FultaArc Manual</a></strong><span class="cur"> › ch. 8</span></span><span class="bar-nav"><a class="nb prev" href="use-security.html">‹ <span class="lbl">Prev</span></a><a class="nb toc" href="index.html"><span class="lbl">TOC</span></a><a class="nb next" href="ref-provenance.html"><span class="lbl">Next</span> ›</a></span></div><div id="here-panel" class="here-panel" hidden></div>
+<main id="content"><div class="wrap">
+<h2>8 Error Codes</h2><p><code>fulta_arc_strerror(err)</code> returns a static English string for any <code>fulta_arc_err_t</code>.</p><figure class="tbl"><div class="tblwrap"><table><tr><th>Code</th><th>Meaning</th></tr><tr><td><code>FULTA_​ARC_​OK</code> (<code>0</code>)</td><td>Success</td></tr><tr><td><code>FULTA_​ARC_​ERR_​NOMEM</code> (<code>1</code>)</td><td>Out of memory, including your allocator returning <code>NULL</code> (<code>PROVEN_​ERR_​NOMEM</code>)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​INVALID_​ARG</code> (<code>4</code>)</td><td>Invalid argument or re-entrant callback (<code>PROVEN_​ERR_​INVALID_​ARG</code>)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​IO</code> (<code>5</code>)</td><td>Source or sink I/O error (<code>PROVEN_​ERR_​IO</code>)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​NOT_​ARCHIVE</code> (<code>0x1000</code>)</td><td>No recognized archive or stream signature</td></tr><tr><td><code>FULTA_​ARC_​ERR_​CORRUPT</code> (<code>0x1001</code>)</td><td>Invalid container structure or compressed stream</td></tr><tr><td><code>FULTA_​ARC_​ERR_​TRUNCATED</code> (<code>0x1002</code>)</td><td>Unexpected end of input</td></tr><tr><td><code>FULTA_​ARC_​ERR_​UNSUPPORTED</code> (<code>0x1003</code>)</td><td>Unsupported method, filter, or feature</td></tr><tr><td><code>FULTA_​ARC_​ERR_​PASSWORD_​NEEDED</code> (<code>0x1004</code>)</td><td>Encrypted entry with no password supplied</td></tr><tr><td><code>FULTA_​ARC_​ERR_​PASSWORD_​WRONG</code> (<code>0x1005</code>)</td><td>Supplied password failed verification</td></tr><tr><td><code>FULTA_​ARC_​ERR_​CHECKSUM</code> (<code>0x1006</code>)</td><td>CRC-32 / BLAKE2sp / MAC mismatch</td></tr><tr><td><code>FULTA_​ARC_​ERR_​VOLUME_​MISSING</code> (<code>0x1007</code>)</td><td>Required split volume unavailable</td></tr><tr><td><code>FULTA_​ARC_​ERR_​LIMIT</code> (<code>0x1008</code>)</td><td><code>max_​dictionary</code>, <code>max_​memory</code> or another configured limit exceeded</td></tr><tr><td><code>FULTA_​ARC_​ERR_​CANCELLED</code> (<code>0x1009</code>)</td><td>Cancelled by <code>options.​cancel</code> or a write <code>progress</code> callback</td></tr><tr><td><code>FULTA_​ARC_​ERR_​BAD_​NAME</code> (<code>0x100A</code>)</td><td>Invalid or unsafe output entry name</td></tr><tr><td><code>FULTA_​ARC_​DAMAGED</code> (<code>0x100B</code>)</td><td>Partial/damaged output delivered (<code>keep_​damaged = true</code> or <code>FULTA_​ARC_​DAMAGE_​RECOVER</code>, 3.8)</td></tr><tr><td><code>FULTA_​ARC_​ERR_​EXISTS</code> (<code>0x100C</code>)</td><td>Trailing split volume already exists on disk</td></tr><tr><td><code>FULTA_​ARC_​END</code> (<code>0x100D</code>)</td><td><code>fulta_​arc_​stream_​next</code>: no more entries, and the stream's checks passed (not an error)</td></tr></table></div></figure><p>A sink or reader callback may return any of these to stop an operation; the same code comes back to you.</p>
+<div class="nav"><a href="use-security.html">← Prev</a><span class="sp"></span><a href="index.html">Contents</a><span class="sp"></span><a href="ref-provenance.html">Next →</a></div>
+</div></main>
+<script type="application/json" id="doc-data">{"lang": "en", "other": "../../ko/manual/ref-errors.html", "ver": "v0.2.2", "toc_full": "toc.html", "pdf": "https://github.com/rubidus-api/fultaarc_c_lib/releases/download/v0.2.2/FultaArc-manual-v0.2.2-en.pdf", "repo": "https://github.com/rubidus-api/fultaarc_c_lib", "home": "https://rubidus-api.github.io/", "repos": "https://github.com/rubidus-api", "t_repo": "FultaArc on GitHub", "t_home": "rubidus-api.github.io - every published project", "t_repos": "github.com/rubidus-api - every repository", "links": [], "colors": true, "search_none": "Nothing found"}</script><script src="/kit/v1/doc.js" onerror="var s=document.createElement('script');s.src='../../assets/kit/v1/doc.js';document.body.appendChild(s)"></script></body></html>
